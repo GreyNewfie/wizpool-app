@@ -15,7 +15,7 @@ export default function LiveDraftSettingsPage() {
     (state) => state.draft.settings || {},
   );
   const isBtnDisabled = !teamsPerPlayer || !timePerPick;
-  // Calculate the options for number of teams per player
+
   const teamsPerPlayerOptions = (league) => {
     const numPlayers = pool.players.length;
     let numOfTeamsOptions = [];
@@ -67,7 +67,6 @@ export default function LiveDraftSettingsPage() {
                   classes: {
                     root: classes['select-popover'],
                   },
-                  // This keeps the menu pinned to the select box better
                   anchorOrigin: {
                     vertical: 'bottom',
                     horizontal: 'left',
