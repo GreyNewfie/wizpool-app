@@ -148,7 +148,11 @@ const poolSlice = createSlice({
       return { ...state, name: action.payload };
     },
     addPlayer: (state, action) => {
-      state.players.push({ ...action.payload, id: uuid() });
+      state.players.push({
+        ...action.payload,
+        id: uuid(),
+        inviteStatus: action.payload.inviteStatus || 'pending',
+      });
     },
     deletePlayer: (state, action) => {
       const playerToDelete = action.payload;
