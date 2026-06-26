@@ -43,3 +43,10 @@
 .action-container {
   width: 100%;
 }
+
+.admin-label {
+  font-size: 0.9rem;
+  color: var(--secondary-text-color);
+  font-style: italic;
+  padding: 1rem; /* Matches the padding of the UserTextInput */
+}
