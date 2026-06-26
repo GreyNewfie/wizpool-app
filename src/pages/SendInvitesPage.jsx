@@ -8,7 +8,7 @@ import PlayerHomeProfile from '../components/PlayerHomeProfile';
 import UserTextInput from '../components/UserTextInput';
 import PageHeader from '../components/PageHeader';
 import PrimaryActionButton from '../components/PrimaryActionButton';
-import { setPool, storePoolAsync } from '../state/poolSlice';
+import { setPool, storePoolAsync, setUserId } from '../state/poolSlice';
 import { setSessionId } from '../state/draftSlice';
 import { inviteToPoolBulk } from '../services/poolService';
 import { initDraft } from '../services/draftService';
@@ -42,6 +42,8 @@ export default function SendInvitesPage() {
   const handleFinalize = async () => {
     try {
       const token = await getToken();
+
+      dispatch(setUserId(user.id));
 
       // 1. Create the pool in the db
       const storedPool = await dispatch(storePoolAsync({ token })).unwrap();
@@ -90,18 +92,26 @@ export default function SendInvitesPage() {
           </p>
         </div>
         <div className={classes['player-list']}>
-          {pool.players?.map((p) => (
+          {pool.players?.map((p, index) => (
             <div key={p.id} className={classes['player-invite-row']}>
               <div className={classes['player-profile-wrapper']}>
                 <PlayerHomeProfile player={p} />
               </div>
               <div className={classes['input-wrapper']}>
-                <UserTextInput
-                  placeholderText="Enter email address"
-                  className={classes['player-email-input']}
-                  value={emails[p.id] || ''}
-                  handleChange={(e) => handleEmailChange(p.id, e.target.value)}
-                />
+                {index === 0 ? (
+                  <p className={classes['admin-label']}>
+                    Pool Creator (No invite needed)
+                  </p>
+                ) : (
+                  <UserTextInput
+                    placeholderText="Enter email address"
+                    className={classes['player-email-input']}
+                    value={emails[p.id] || ''}
+                    handleChange={(e) =>
+                      handleEmailChange(p.id, e.target.value)
+                    }
+                  />
+                )}
               </div>
             </div>
           ))}
