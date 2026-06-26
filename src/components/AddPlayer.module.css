@@ -1,5 +1,18 @@
 .player-input {
-    display: flex;
-    flex-direction: column;
-    gap: .3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Target the placeholder of the input when it has the .admin-input class */
+.admin-input::placeholder {
+  color: var(--third-color); /* Makes it your theme's purple */
+  opacity: 1; /* Makes it fully visible instead of faded */
+  font-weight: 500;
+  letter-spacing: 0.02rem;
+}
+
+/* Optional: You can also style the border or background of the admin input specifically */
+.admin-input {
+  border: 1px solid var(--primary-color) !important; /* Soft purple border */
 }
