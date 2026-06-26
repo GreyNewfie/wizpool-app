@@ -9,8 +9,10 @@ import DesktopNavHeader from '../components/DesktopNavHeader';
 import useIsDesktop from '../utils/useIsDesktop';
 import LoadingOverlay from '../components/LoadingOverlay';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { selectSortedPlayersByWins } from '../state/poolSlice';
+import { Paper, Typography, Button, Box } from '@mui/material';
 
 const getStandingSuffix = (standing) => {
   const standingDigits = [...standing.toString()].map(Number);
@@ -94,6 +96,7 @@ const getPlayerStandings = (sortedPlayers) => {
 };
 
 export default function PoolHomePage() {
+  const navigate = useNavigate();
   const { theme } = useTheme();
   const { isLoaded: isUserLoaded } = useUser();
   const pool = useSelector((state) => state.pool);
@@ -109,6 +112,10 @@ export default function PoolHomePage() {
     sortedPlayers.every((p) => (p?.totalWins ?? 0) === 0);
   const getDisplayStanding = (playerName) =>
     everyoneZeroWins ? '' : playerStandings[playerName];
+  const hasLiveDraft = ['pre_draft', 'drafting'].includes(
+    pool.draftSession?.status,
+  );
+  const isAdmin = pool.userRole === 'admin';
 
   if (isLoading || !isUserLoaded) {
     return <LoadingOverlay />;
@@ -116,6 +123,40 @@ export default function PoolHomePage() {
 
   return (
     <div className={classes['page-container']}>
+      {hasLiveDraft && (
+        <Paper
+          sx={{
+            p: 2,
+            bgcolor: 'primary.main',
+            color: 'white',
+            borderRadius: 0,
+          }}
+        >
+          <Box
+            display="flex"
+            justifyContent="space-between"
+            alignItems="center"
+          >
+            <Typography>
+              {pool.draftSession.status === 'pre_draft'
+                ? 'Waiting for the draft to start'
+                : 'The draft is live!'}
+            </Typography>
+            {((pool.draftSession.status === 'pre_draft' && isAdmin) ||
+              pool.draftSession.status === 'drafting') && (
+              <Button
+                variant="contained"
+                color="secondary"
+                onClick={() => navigate('/draft')}
+              >
+                {pool.draftSession.status === 'pre_draft'
+                  ? 'Start Draft'
+                  : 'Join Draft'}
+              </Button>
+            )}
+          </Box>
+        </Paper>
+      )}
       {isDesktop && <DesktopNavHeader />}
       <div className={poolClasses}>
         <PageHeader headerText={pool.name} poolName={pool.name} />
