@@ -12,6 +12,7 @@ import { setPool, storePoolAsync, setUserId } from '../state/poolSlice';
 import { setSessionId } from '../state/draftSlice';
 import { inviteToPoolBulk } from '../services/poolService';
 import { initDraft } from '../services/draftService';
+import LoadingOverlay from '../components/LoadingOverlay';
 
 export default function SendInvitesPage() {
   const navigate = useNavigate();
@@ -79,6 +80,7 @@ export default function SendInvitesPage() {
 
   return (
     <div className={classes['page-container']}>
+      {pool.storingPool && <LoadingOverlay />}
       <div className={classes['send-invites-content']}>
         <PageHeader
           headerText="Send Pool Invites"
