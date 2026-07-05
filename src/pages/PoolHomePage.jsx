@@ -207,7 +207,9 @@ export default function PoolHomePage() {
                 }}
               >
                 {pool.draftSession.status === 'pre_draft'
-                  ? 'Start draft when ready'
+                  ? isAdmin
+                    ? 'Start draft when ready'
+                    : 'Waiting for admin to start the draft'
                   : 'Draft is in progress'}
               </Typography>
             </Box>
