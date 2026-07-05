@@ -14,6 +14,7 @@ import { useUser } from '@clerk/clerk-react';
 import { selectSortedPlayersByWins } from '../state/poolSlice';
 import { Typography, Button, Box } from '@mui/material';
 import { keyframes } from '@emotion/react';
+import PlayerInviteStatus from '../components/PlayerInviteStatus';
 
 const shimmer = keyframes`
   0% { left: -100%; }
@@ -260,7 +261,14 @@ export default function PoolHomePage() {
                   playerIndex={playerIndex}
                   playerStanding={playerStanding}
                 />
-                <PlayerWinsTracker player={player} standing={playerStanding} />
+                {pool.draftSession?.status === 'pre_draft' ? (
+                  <PlayerInviteStatus status={player.inviteStatus} />
+                ) : (
+                  <PlayerWinsTracker
+                    player={player}
+                    standing={playerStanding}
+                  />
+                )}
               </div>
             );
           })}
