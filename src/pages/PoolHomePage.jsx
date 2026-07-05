@@ -246,7 +246,7 @@ export default function PoolHomePage() {
         )}
         <div className={classes['pool-players']}>
           <h3>Overall Standings</h3>
-          {everyoneZeroWins && (
+          {everyoneZeroWins && !hasLiveDraft && (
             <p className={classes['preseason-note']}>
               Awaiting season start — standings will appear once games begin.
             </p>
