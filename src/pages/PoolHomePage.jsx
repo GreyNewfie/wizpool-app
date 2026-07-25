@@ -13,13 +13,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { selectSortedPlayersByWins } from '../state/poolSlice';
 import { Typography, Button, Box } from '@mui/material';
-import { keyframes } from '@emotion/react';
 import PlayerInviteStatus from '../components/PlayerInviteStatus';
-
-const shimmer = keyframes`
-  0% { left: -100%; }
-  100% { left: 100%; }
-`;
 
 const getStandingSuffix = (standing) => {
   const standingDigits = [...standing.toString()].map(Number);
@@ -124,6 +118,27 @@ export default function PoolHomePage() {
   );
   const isAdmin = pool.userRole === 'admin';
 
+  const bannerClass = classNames(
+    classes['draft-banner'],
+    pool.draftSession?.status === 'drafting'
+      ? classes['draft-banner-drafting']
+      : classes['draft-banner-ready'],
+  );
+
+  const dotClass = classNames(
+    classes['status-dot'],
+    pool.draftSession?.status === 'drafting'
+      ? classes['status-dot-drafting']
+      : classes['status-dot-ready'],
+  );
+
+  const labelClass = classNames(
+    classes['status-label'],
+    pool.draftSession?.status === 'drafting'
+      ? classes['status-label-drafting']
+      : classes['status-label-ready'],
+  );
+
   if (isLoading || !isUserLoaded) {
     return <LoadingOverlay />;
   }
@@ -134,79 +149,15 @@ export default function PoolHomePage() {
       <div className={poolClasses}>
         <PageHeader headerText={pool.name} poolName={pool.name} />
         {hasLiveDraft && (
-          <Box
-            sx={{
-              position: 'relative',
-              overflow: 'hidden',
-              display: 'flex',
-              justifyContent: 'space-between',
-              gap: '16px',
-              alignItems: 'center',
-              p: '14px 20px',
-              borderRadius: '16px',
-              boxSizing: 'border-box',
-              background:
-                pool.draftSession.status === 'drafting'
-                  ? 'linear-gradient(135deg, rgba(55, 20, 20, 0.95) 0%, rgba(80, 30, 30, 0.95) 100%)'
-                  : 'linear-gradient(135deg, rgba(28, 28, 55, 0.95) 0%, rgba(52, 45, 100, 0.95) 100%)',
-              border: `1px solid ${
-                pool.draftSession.status === 'drafting'
-                  ? 'rgba(255, 77, 77, 0.2)'
-                  : 'rgba(103, 104, 169, 0.35)'
-              }`,
-              '&::after': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: '-100%',
-                width: '100%',
-                height: '100%',
-                background:
-                  'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.07) 50%, transparent 100%)',
-                animation: `${shimmer} 3s infinite linear`,
-              },
-            }}
-          >
-            <Box display="flex" alignItems="center" gap={2} sx={{ zIndex: 1 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                <Box
-                  sx={{
-                    width: 7,
-                    height: 7,
-                    flexShrink: 0,
-                    borderRadius: '50%',
-                    bgcolor:
-                      pool.draftSession.status === 'drafting'
-                        ? '#ff4d4d'
-                        : 'var(--secondary-color)',
-                    boxShadow:
-                      pool.draftSession.status === 'drafting'
-                        ? '0 0 8px 2px rgba(255, 77, 77, 0.55)'
-                        : '0 0 8px 2px rgba(231, 157, 48, 0.55)',
-                  }}
-                />
-                <Typography
-                  sx={{
-                    fontSize: '0.72rem',
-                    fontWeight: 600,
-                    color:
-                      pool.draftSession.status === 'drafting'
-                        ? '#ff4d4d'
-                        : 'var(--secondary-color)',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.07rem',
-                  }}
-                >
+          <Box className={bannerClass}>
+            <Box className={classes['status-indicator-container']}>
+              <Box className={classes['status-label-container']}>
+                <Box className={dotClass} />
+                <Typography className={labelClass}>
                   {pool.draftSession.status === 'drafting' ? 'Live' : 'Ready'}
                 </Typography>
               </Box>
-              <Typography
-                sx={{
-                  fontWeight: 400,
-                  fontSize: '0.9rem',
-                  color: 'rgba(255,255,255,0.82)',
-                }}
-              >
+              <Typography className={classes['banner-message']}>
                 {pool.draftSession.status === 'pre_draft'
                   ? isAdmin
                     ? 'Start draft when ready'
@@ -219,23 +170,8 @@ export default function PoolHomePage() {
               pool.draftSession.status === 'drafting') && (
               <Button
                 variant="outlined"
-                onClick={() => navigate('/draft')}
-                sx={{
-                  borderColor: 'var(--secondary-color)',
-                  color: 'var(--secondary-color)',
-                  '&:hover': {
-                    borderColor: 'var(--secondary-color)',
-                    bgcolor: 'rgba(231, 157, 48, 0.1)',
-                  },
-                  borderRadius: '25px',
-                  fontWeight: 500,
-                  textTransform: 'none',
-                  px: 3,
-                  py: 0.6,
-                  fontSize: '0.85rem',
-                  flexShrink: 0,
-                  zIndex: 1,
-                }}
+                onClick={() => navigate(`/lobby/${pool.id}`)}
+                className={classes['draft-action-button']}
               >
                 {pool.draftSession.status === 'pre_draft'
                   ? 'Start Draft'
