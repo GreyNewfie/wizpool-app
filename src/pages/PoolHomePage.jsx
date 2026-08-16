@@ -166,16 +166,17 @@ export default function PoolHomePage() {
               </Typography>
             </Box>
 
-            {((pool.draftSession.status === 'pre_draft' && isAdmin) ||
-              pool.draftSession.status === 'drafting') && (
+            {hasLiveDraft && (
               <Button
                 variant="outlined"
                 onClick={() => navigate(`/lobby/${pool.id}`)}
                 className={classes['draft-action-button']}
               >
-                {pool.draftSession.status === 'pre_draft'
-                  ? 'Start Draft'
-                  : 'Join Draft'}
+                {pool.draftSession?.status === 'drafting'
+                  ? 'Join Draft'
+                  : isAdmin
+                    ? 'Enter Lobby'
+                    : 'Enter Lobby'}
               </Button>
             )}
           </Box>
