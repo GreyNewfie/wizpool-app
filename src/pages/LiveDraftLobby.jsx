@@ -1,49 +1,167 @@
-import { useEffect, useState } from 'react';
-import classes from './LiveDraftLobby.module.css';
-import classNames from 'classnames';
+import React, {
+  useEffect,
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+} from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useParams } from 'react-router-dom';
-import { supabase } from '../config/supabaseClient';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useUser, useAuth } from '@clerk/clerk-react';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import classNames from 'classnames';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import ShuffleIcon from '@mui/icons-material/Shuffle';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import CheckIcon from '@mui/icons-material/Check';
+import { supabase } from '../config/supabaseClient';
 import { fetchPoolByIdAsync } from '../state/poolSlice';
+import { setSessionId, setPickOrder } from '../state/draftSlice';
+import {
+  getDraftByPool,
+  initDraft,
+  updateDraftSettings,
+  startDraft,
+} from '../services/draftService';
+import ConfirmDialog from '../components/ConfirmDialog';
+import classes from './LiveDraftLobby.module.css';
 
 export default function LiveDraftLobby() {
   const { poolId } = useParams();
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { getToken } = useAuth();
-  const pool = useSelector((state) => state.pool);
   const { user, isLoaded } = useUser();
-  const [onlineUsers, setOnlineUsers] = useState({});
-  const { players = [] } = pool;
+  const pool = useSelector((state) => state.pool);
 
-  // Always fetch fresh complete pool data for this poolId on mount
+  const [onlineUsers, setOnlineUsers] = useState({});
+  const [draftSession, setDraftSession] = useState(null);
+  const [timePerPick, setTimePerPick] = useState(60);
+  const [pickSequence, setPickSequence] = useState('snake');
+  const [teamsPerPlayer, setTeamsPerPlayer] = useState(3);
+  const [orderedPlayerIds, setOrderedPlayerIds] = useState([]);
+  const [copied, setCopied] = useState(false);
+  const [isStarting, setIsStarting] = useState(false);
+  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+
+  const debounceTimerRef = useRef(null);
+
+  const rawPlayers = useMemo(() => pool.players || [], [pool.players]);
+  const isAdmin = pool.userRole === 'admin';
+
+  // Available options
+  const timeOptions = [15, 30, 60, 90, 120, 300];
+
+  const maxTeamsOptions = useMemo(() => {
+    const numPlayers = rawPlayers.length || 1;
+    const totalTeams = pool.league === 'nfl' ? 32 : 30;
+    const max = Math.floor(totalTeams / numPlayers);
+    const options = [];
+    for (let i = max; i >= 1; i--) {
+      options.push(i);
+    }
+    return options.length > 0 ? options : [1, 2, 3];
+  }, [pool.league, rawPlayers.length]);
+
+  // Load fresh pool on mount
   useEffect(() => {
     if (!poolId || !isLoaded || !user) return;
 
-    const loadPool = async () => {
+    const loadPoolData = async () => {
       try {
         const token = await getToken();
         await dispatch(fetchPoolByIdAsync({ poolId, token })).unwrap();
-      } catch (error) {
-        console.error('Lobby: Failed to fetch fresh pool data:', error);
+      } catch (err) {
+        console.error('Lobby: Failed to load pool:', err);
       }
     };
 
-    loadPool();
+    loadPoolData();
   }, [poolId, isLoaded, user?.id, dispatch, getToken]);
 
-  /*
-    ToD
-    Player List: Need to fetch and display all players in the pool, mapping them against the onlineUsers state to show who is currently in the lobby.
-    Draft Settings: Need to display the draft configuration. This should be read-only for regular players and editable for the admin.
-    Start Button: An admin-only "Start Draft" button needs to be added to transition the pool from pre_draft to drafting.
-    UI Styling: The component currently only renders a single <h1> and lacks a layout.
-   */
-
+  // Load or initialize draft session
   useEffect(() => {
     if (!poolId || !isLoaded || !user) return;
 
-    console.log(`Lobby: Subscribing to lobby-${poolId} as ${user.fullName}`);
+    const loadDraftSession = async () => {
+      try {
+        const token = await getToken();
+        let session = await getDraftByPool(poolId, token);
+
+        // If no session exists and user is admin, initialize one
+        if (!session && isAdmin) {
+          session = await initDraft(
+            poolId,
+            {
+              timePerPick: 60,
+              teamsPerPlayer: 3,
+              pickSequence: 'snake',
+            },
+            token,
+          );
+        }
+
+        if (session) {
+          setDraftSession(session);
+          dispatch(setSessionId(session.id));
+
+          if (session.settings?.timePerPick) {
+            setTimePerPick(session.settings.timePerPick);
+          }
+          if (session.settings?.teamsPerPlayer) {
+            setTeamsPerPlayer(session.settings.teamsPerPlayer);
+          }
+          if (session.pick_sequence) {
+            setPickSequence(session.pick_sequence);
+          }
+          if (
+            session.settings?.playerOrder &&
+            Array.isArray(session.settings.playerOrder) &&
+            session.settings.playerOrder.length > 0
+          ) {
+            setOrderedPlayerIds(session.settings.playerOrder);
+          }
+
+          if (session.status === 'drafting') {
+            navigate('/draft');
+          }
+        }
+      } catch (err) {
+        console.error('Lobby: Failed to fetch/init draft session:', err);
+      }
+    };
+
+    loadDraftSession();
+  }, [poolId, isLoaded, user?.id, isAdmin, getToken, dispatch, navigate]);
+
+  // Synchronize player order when players load
+  useEffect(() => {
+    if (rawPlayers.length > 0 && orderedPlayerIds.length === 0) {
+      setOrderedPlayerIds(rawPlayers.map((p) => p.id || p.player_id));
+    } else if (rawPlayers.length > 0 && orderedPlayerIds.length > 0) {
+      // Ensure all current pool players exist in orderedPlayerIds
+      const currentPlayerIds = new Set(
+        rawPlayers.map((p) => p.id || p.player_id),
+      );
+      const existingFiltered = orderedPlayerIds.filter((id) =>
+        currentPlayerIds.has(id),
+      );
+      const missing = rawPlayers
+        .filter((p) => !orderedPlayerIds.includes(p.id || p.player_id))
+        .map((p) => p.id || p.player_id);
+      if (
+        existingFiltered.length + missing.length !== orderedPlayerIds.length ||
+        missing.length > 0
+      ) {
+        setOrderedPlayerIds([...existingFiltered, ...missing]);
+      }
+    }
+  }, [rawPlayers, orderedPlayerIds]);
+
+  // Realtime Presence Tracking
+  useEffect(() => {
+    if (!poolId || !isLoaded || !user) return;
 
     const channel = supabase.channel(`lobby-${poolId}`, {
       config: {
@@ -55,76 +173,692 @@ export default function LiveDraftLobby() {
 
     channel
       .on('presence', { event: 'sync' }, () => {
-        const newState = channel.presenceState();
-        console.log('Lobby: Presence Sync', newState);
-        setOnlineUsers(newState);
+        const state = channel.presenceState();
+        setOnlineUsers(state);
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
-          console.log('Lobby: Subscribed successfully, tracking...');
           await channel.track({
-            userName: user.fullName || 'Anonymous',
+            userName: user.fullName || user.firstName || 'Anonymous',
+            userId: user.id,
             onlineAt: new Date().toISOString(),
           });
-        } else {
-          console.log('Lobby: Subscription status:', status);
         }
       });
 
     return () => {
-      console.log('Lobby: Unsubscribing');
       channel.unsubscribe();
     };
-  }, [poolId, isLoaded, user?.id, user?.fullName]);
+  }, [poolId, isLoaded, user?.id, user?.fullName, user?.firstName]);
 
-  console.log('Lobby Debug:', {
-    onlineUsersKeys: Object.keys(onlineUsers),
-    players: players.map((p) => ({
-      id: p.id,
-      name: p.name,
-      userId: p.userId,
-      user_id: p.user_id,
-      clerkId: p.clerkId,
-    })),
-    fullOnlineData: onlineUsers,
-  });
+  // Realtime Draft Session Subscription
+  useEffect(() => {
+    if (!poolId) return;
+
+    const sessionChannel = supabase
+      .channel(`session-sync-${poolId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'draft_sessions',
+          filter: `pool_id=eq.${poolId}`,
+        },
+        (payload) => {
+          const updated = payload.new;
+          if (!updated) return;
+
+          setDraftSession(updated);
+
+          if (updated.status === 'drafting') {
+            dispatch(setSessionId(updated.id));
+            if (updated.pick_order) {
+              dispatch(setPickOrder(updated.pick_order));
+            }
+            navigate('/draft');
+          } else {
+            if (updated.settings?.timePerPick) {
+              setTimePerPick(updated.settings.timePerPick);
+            }
+            if (updated.settings?.teamsPerPlayer) {
+              setTeamsPerPlayer(updated.settings.teamsPerPlayer);
+            }
+            if (updated.pick_sequence) {
+              setPickSequence(updated.pick_sequence);
+            }
+            if (
+              updated.settings?.playerOrder &&
+              Array.isArray(updated.settings.playerOrder) &&
+              updated.settings.playerOrder.length > 0
+            ) {
+              setOrderedPlayerIds(updated.settings.playerOrder);
+            }
+          }
+        },
+      )
+      .subscribe();
+
+    return () => {
+      sessionChannel.unsubscribe();
+    };
+  }, [poolId, dispatch, navigate]);
+
+  // Map ordered IDs to full player objects
+  const orderedPlayers = useMemo(() => {
+    const playerMap = new Map();
+    rawPlayers.forEach((p) => {
+      playerMap.set(p.id || p.player_id, p);
+    });
+
+    const result = [];
+    orderedPlayerIds.forEach((id) => {
+      if (playerMap.has(id)) {
+        result.push(playerMap.get(id));
+      }
+    });
+
+    // Append any unmapped players
+    rawPlayers.forEach((p) => {
+      const pid = p.id || p.player_id;
+      if (!orderedPlayerIds.includes(pid)) {
+        result.push(p);
+      }
+    });
+
+    return result;
+  }, [rawPlayers, orderedPlayerIds]);
+
+  // Debounced Settings Persistence to Backend
+  const syncSettingsToBackend = useCallback(
+    (newSettings) => {
+      if (!isAdmin || !draftSession?.id) return;
+
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+
+      debounceTimerRef.current = setTimeout(async () => {
+        try {
+          const token = await getToken();
+          await updateDraftSettings(
+            draftSession.id,
+            {
+              settings: {
+                timePerPick: newSettings.timePerPick ?? timePerPick,
+                teamsPerPlayer: newSettings.teamsPerPlayer ?? teamsPerPlayer,
+                playerOrder: newSettings.playerOrder ?? orderedPlayerIds,
+              },
+              pickSequence: newSettings.pickSequence ?? pickSequence,
+            },
+            token,
+          );
+        } catch (err) {
+          console.error('Lobby: Failed to sync settings:', err);
+        }
+      }, 300);
+    },
+    [
+      isAdmin,
+      draftSession?.id,
+      getToken,
+      timePerPick,
+      teamsPerPlayer,
+      orderedPlayerIds,
+      pickSequence,
+    ],
+  );
+
+  // Drag and Drop Handler
+  const handleDragEnd = (result) => {
+    if (!result.destination || !isAdmin) return;
+
+    const items = Array.from(orderedPlayerIds);
+    const [reorderedItem] = items.splice(result.source.index, 1);
+    items.splice(result.destination.index, 0, reorderedItem);
+
+    setOrderedPlayerIds(items);
+    syncSettingsToBackend({ playerOrder: items });
+  };
+
+  // Shuffle Player Order
+  const handleShuffle = () => {
+    if (!isAdmin || orderedPlayerIds.length <= 1) return;
+
+    const shuffled = [...orderedPlayerIds];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    setOrderedPlayerIds(shuffled);
+    syncSettingsToBackend({ playerOrder: shuffled });
+  };
+
+  // Setting Changes
+  const handleTimeChange = (e) => {
+    const val = Number(e.target.value);
+    setTimePerPick(val);
+    syncSettingsToBackend({ timePerPick: val });
+  };
+
+  const handleSequenceChange = (seq) => {
+    setPickSequence(seq);
+    syncSettingsToBackend({ pickSequence: seq });
+  };
+
+  const handleTeamsChange = (e) => {
+    const val = Number(e.target.value);
+    setTeamsPerPlayer(val);
+    syncSettingsToBackend({ teamsPerPlayer: val });
+  };
+
+  // Copy Invite Link
+  const handleCopyLink = async () => {
+    try {
+      const url = `${window.location.origin}/lobby/${poolId}`;
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy link:', err);
+    }
+  };
+
+  // Online count calculations
+  const onlineCount = useMemo(() => {
+    return rawPlayers.filter((p) => {
+      const pUserId = p.userId || p.user_id || p.clerkId;
+      return !!(pUserId && onlineUsers[pUserId]);
+    }).length;
+  }, [rawPlayers, onlineUsers]);
+
+  const offlinePlayersCount = rawPlayers.length - onlineCount;
+
+  // Launch Draft Handler
+  const executeStartDraft = async () => {
+    if (!isAdmin || !draftSession?.id) return;
+
+    try {
+      setIsStarting(true);
+      const token = await getToken();
+      await startDraft(draftSession.id, token, orderedPlayerIds);
+      // Navigation will be automatically handled by postgres_changes listener or direct return
+      navigate('/draft');
+    } catch (err) {
+      console.error('Lobby: Failed to start draft:', err);
+      setIsStarting(false);
+    }
+  };
+
+  const handleStartDraftClick = () => {
+    if (offlinePlayersCount > 0) {
+      setConfirmModalOpen(true);
+    } else {
+      executeStartDraft();
+    }
+  };
+
+  // Calculations for summary & flow
+  const totalPicks = (rawPlayers.length || 0) * (teamsPerPlayer || 3);
+  const estimatedMins = Math.round((totalPicks * (timePerPick || 60)) / 60);
 
   return (
-    <div className={classes['lobby-container']}>
-      <h1>Draft Lobby: {pool.name}</h1>
-
-      <div className={classes['players-section']}>
-        <h2>Players</h2>
-        <ul className={classes['players-list']}>
-          {players.map((player) => {
-            // Check online status directly via Clerk User ID
-            const pUserId = player.userId || player.user_id || player.clerkId;
-            const isOnline = !!(pUserId && onlineUsers[pUserId]);
-
-            return (
-              <li key={player.id} className={classes['player-item']}>
-                <div className={classes['player-info']}>
-                  <span
-                    className={classNames(classes['status-indicator'], {
-                      [classes['online']]: isOnline,
-                      [classes['offline']]: !isOnline,
-                    })}
-                  />
-                  <span className={classes['player-name']}>{player.name}</span>
-                </div>
-                <span
-                  className={classNames(classes['status-text'], {
-                    [classes['online']]: isOnline,
-                    [classes['offline']]: !isOnline,
-                  })}
-                >
-                  {isOnline ? 'Online' : 'Offline'}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+    <div className={classes.lobbyContainer}>
+      {/* Top Navigation */}
+      <div className={classes.topNav}>
+        <button
+          className={classes.backBtn}
+          onClick={() => navigate('/pool-home')}
+        >
+          <ArrowBackIcon fontSize="small" />
+          <span>Pool Home</span>
+        </button>
       </div>
+
+      {/* Header Section */}
+      <div className={classes.headerSection}>
+        <div className={classes.headerTitles}>
+          <div className={classes.titleRow}>
+            <h1 className={classes.poolTitle}>
+              {pool.name || 'Live Draft Lobby'}
+            </h1>
+            {pool.league && (
+              <span className={classes.leagueBadge}>{pool.league}</span>
+            )}
+            {isAdmin && <span className={classes.adminChip}>Commissioner</span>}
+          </div>
+          <p className={classes.subtitle}>
+            Pre-draft lobby. Settings and player order will lock upon launch.
+          </p>
+        </div>
+
+        <div className={classes.headerActions}>
+          <div className={classes.presenceCounter}>
+            <span className={classes.onlinePulse} />
+            <span>
+              {onlineCount} of {rawPlayers.length} joined
+            </span>
+          </div>
+
+          <button
+            className={classNames(classes.copyLinkBtn, {
+              [classes.copied]: copied,
+            })}
+            onClick={handleCopyLink}
+          >
+            {copied ? (
+              <CheckIcon fontSize="small" />
+            ) : (
+              <ContentCopyIcon fontSize="small" />
+            )}
+            <span>{copied ? 'Copied' : 'Copy invite link'}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 2-Column Main Content Area */}
+      <div className={classes.mainGrid}>
+        {/* Left Column: Player Order List */}
+        <div className={classes.leftColumn}>
+          <div className={classes.columnHeader}>
+            <div>
+              <span className={classes.columnTitle}>Draft Order</span>
+              <span className={classes.playerCount}>
+                ({rawPlayers.length} players)
+              </span>
+            </div>
+
+            {isAdmin && (
+              <button className={classes.randomizeBtn} onClick={handleShuffle}>
+                <ShuffleIcon fontSize="small" />
+                <span>Randomize order</span>
+              </button>
+            )}
+          </div>
+
+          <div className={classes.playerListCard}>
+            {isAdmin ? (
+              <DragDropContext onDragEnd={handleDragEnd}>
+                <Droppable droppableId="players-droppable">
+                  {(provided) => (
+                    <div ref={provided.innerRef} {...provided.droppableProps}>
+                      {orderedPlayers.map((player, index) => {
+                        const pUserId =
+                          player.userId || player.user_id || player.clerkId;
+                        const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                        const isCurrent = pUserId === user?.id;
+                        const isPlayerAdmin =
+                          player.role === 'admin' ||
+                          player.userRole === 'admin';
+                        const playerId = player.id || player.player_id;
+
+                        const initials = (player.name || 'P')
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')
+                          .toUpperCase()
+                          .slice(0, 2);
+
+                        return (
+                          <Draggable
+                            key={playerId}
+                            draggableId={String(playerId)}
+                            index={index}
+                          >
+                            {(draggableProvided, snapshot) => (
+                              <div
+                                ref={draggableProvided.innerRef}
+                                {...draggableProvided.draggableProps}
+                                className={classNames(classes.playerRow, {
+                                  [classes.isDragging]: snapshot.isDragging,
+                                  [classes.offline]: !isOnline,
+                                })}
+                              >
+                                <div className={classes.playerRowLeft}>
+                                  <div
+                                    {...draggableProvided.dragHandleProps}
+                                    className={classes.dragHandle}
+                                  >
+                                    <DragIndicatorIcon fontSize="small" />
+                                  </div>
+                                  <span className={classes.orderNum}>
+                                    {index + 1}
+                                  </span>
+                                  <div className={classes.avatar}>
+                                    {initials}
+                                  </div>
+                                  <div className={classes.playerMeta}>
+                                    <span className={classes.playerName}>
+                                      {player.name}
+                                    </span>
+                                    {isCurrent && (
+                                      <span className={classes.youTag}>
+                                        You
+                                      </span>
+                                    )}
+                                    {isPlayerAdmin && (
+                                      <span className={classes.adminTag}>
+                                        Admin
+                                      </span>
+                                    )}
+                                  </div>
+                                </div>
+
+                                <div
+                                  className={classNames(
+                                    classes.statusIndicator,
+                                    {
+                                      [classes.offline]: !isOnline,
+                                    },
+                                  )}
+                                >
+                                  <span
+                                    className={classNames(classes.statusDot, {
+                                      [classes.offline]: !isOnline,
+                                    })}
+                                  />
+                                  <span>{isOnline ? 'Online' : 'Offline'}</span>
+                                </div>
+                              </div>
+                            )}
+                          </Draggable>
+                        );
+                      })}
+                      {provided.placeholder}
+                    </div>
+                  )}
+                </Droppable>
+              </DragDropContext>
+            ) : (
+              <div>
+                {orderedPlayers.map((player, index) => {
+                  const pUserId =
+                    player.userId || player.user_id || player.clerkId;
+                  const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                  const isCurrent = pUserId === user?.id;
+                  const isPlayerAdmin =
+                    player.role === 'admin' || player.userRole === 'admin';
+                  const playerId = player.id || player.player_id;
+
+                  const initials = (player.name || 'P')
+                    .split(' ')
+                    .map((n) => n[0])
+                    .join('')
+                    .toUpperCase()
+                    .slice(0, 2);
+
+                  return (
+                    <div
+                      key={playerId}
+                      className={classNames(classes.playerRow, {
+                        [classes.offline]: !isOnline,
+                      })}
+                    >
+                      <div className={classes.playerRowLeft}>
+                        <span className={classes.orderNum}>{index + 1}</span>
+                        <div className={classes.avatar}>{initials}</div>
+                        <div className={classes.playerMeta}>
+                          <span className={classes.playerName}>
+                            {player.name}
+                          </span>
+                          {isCurrent && (
+                            <span className={classes.youTag}>You</span>
+                          )}
+                          {isPlayerAdmin && (
+                            <span className={classes.adminTag}>Admin</span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div
+                        className={classNames(classes.statusIndicator, {
+                          [classes.offline]: !isOnline,
+                        })}
+                      >
+                        <span
+                          className={classNames(classes.statusDot, {
+                            [classes.offline]: !isOnline,
+                          })}
+                        />
+                        <span>{isOnline ? 'Online' : 'Offline'}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Column: Settings, Preview, Launch */}
+        <div className={classes.rightColumn}>
+          {/* Draft Settings Card */}
+          <div className={classes.cardContainer}>
+            <div className={classes.cardHeaderRow}>
+              <h2 className={classes.cardTitle}>Draft Configuration</h2>
+              <span className={classes.cardSubtext}>
+                {isAdmin ? 'Admin editable' : 'Set by commissioner'}
+              </span>
+            </div>
+
+            <div className={classes.settingsGrid}>
+              {/* Timer Setting */}
+              <div className={classes.settingItem}>
+                <span className={classes.settingLabel}>Timer per pick</span>
+                {isAdmin ? (
+                  <select
+                    className={classes.selectInput}
+                    value={timePerPick}
+                    onChange={handleTimeChange}
+                  >
+                    {timeOptions.map((sec) => (
+                      <option key={sec} value={sec}>
+                        {sec} seconds
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className={classes.readOnlyValue}>
+                    {timePerPick} seconds
+                  </div>
+                )}
+              </div>
+
+              {/* Pick Sequence */}
+              <div className={classes.settingItem}>
+                <span className={classes.settingLabel}>Pick sequence</span>
+                {isAdmin ? (
+                  <div className={classes.segmentedControl}>
+                    <button
+                      type="button"
+                      className={classNames(classes.segmentBtn, {
+                        [classes.active]: pickSequence === 'snake',
+                      })}
+                      onClick={() => handleSequenceChange('snake')}
+                    >
+                      Snake
+                    </button>
+                    <button
+                      type="button"
+                      className={classNames(classes.segmentBtn, {
+                        [classes.active]: pickSequence === 'weighted',
+                      })}
+                      onClick={() => handleSequenceChange('weighted')}
+                    >
+                      Linear
+                    </button>
+                  </div>
+                ) : (
+                  <div className={classes.readOnlyValue}>
+                    {pickSequence === 'snake' ? 'Snake' : 'Linear'}
+                  </div>
+                )}
+              </div>
+
+              {/* Teams Per Player */}
+              <div className={classes.settingItem}>
+                <span className={classes.settingLabel}>Teams / player</span>
+                {isAdmin ? (
+                  <select
+                    className={classes.selectInput}
+                    value={teamsPerPlayer}
+                    onChange={handleTeamsChange}
+                  >
+                    {maxTeamsOptions.map((t) => (
+                      <option key={t} value={t}>
+                        {t} teams
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <div className={classes.readOnlyValue}>
+                    {teamsPerPlayer} teams
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className={classes.summaryFooter}>
+              <span>
+                Total picks:{' '}
+                <strong className={classes.summaryHighlight}>
+                  {totalPicks} picks across {teamsPerPlayer} rounds
+                </strong>
+              </span>
+              <span>Estimated time: ~{estimatedMins} mins</span>
+            </div>
+          </div>
+
+          {/* Draft Flow Preview */}
+          <div className={classes.cardContainer}>
+            <div className={classes.cardHeaderRow}>
+              <h2 className={classes.cardTitle}>Order Flow Preview</h2>
+              <span className={classes.cardSubtext}>
+                {pickSequence === 'snake'
+                  ? 'Snake reverses each round'
+                  : 'Standard order each round'}
+              </span>
+            </div>
+
+            <div className={classes.flowContainer}>
+              {/* Round 1 */}
+              <div className={classes.flowRow}>
+                <span className={classes.roundLabel}>R1:</span>
+                {orderedPlayers.slice(0, 6).map((player, idx) => {
+                  const pUserId =
+                    player.userId || player.user_id || player.clerkId;
+                  const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                  const isCurrent = pUserId === user?.id;
+
+                  return (
+                    <div
+                      key={player.id || idx}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <div
+                        className={classNames(classes.flowNode, {
+                          [classes.isYou]: isCurrent,
+                          [classes.isOffline]: !isOnline,
+                        })}
+                      >
+                        {idx + 1}: {player.name?.split(' ')[0]}
+                      </div>
+                      {idx < Math.min(orderedPlayers.length, 6) - 1 && (
+                        <span className={classes.flowArrow}>→</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Round 2 */}
+              <div className={classes.flowRow}>
+                <span className={classes.roundLabel}>R2:</span>
+                {(pickSequence === 'snake'
+                  ? [...orderedPlayers.slice(0, 6)].reverse()
+                  : orderedPlayers.slice(0, 6)
+                ).map((player, idx) => {
+                  const pUserId =
+                    player.userId || player.user_id || player.clerkId;
+                  const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                  const isCurrent = pUserId === user?.id;
+                  const pickNum = rawPlayers.length + idx + 1;
+
+                  return (
+                    <div
+                      key={player.id || idx}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <div
+                        className={classNames(classes.flowNode, {
+                          [classes.isYou]: isCurrent,
+                          [classes.isOffline]: !isOnline,
+                        })}
+                      >
+                        {pickNum}: {player.name?.split(' ')[0]}
+                      </div>
+                      {idx < Math.min(orderedPlayers.length, 6) - 1 && (
+                        <span className={classes.flowArrow}>→</span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Launch / Waiting Section */}
+          {isAdmin ? (
+            <div className={classes.actionSection}>
+              <div className={classes.actionMeta}>
+                <span className={classes.actionTitle}>Launch Live Draft</span>
+                <span className={classes.actionSubtext}>
+                  {offlinePlayersCount > 0
+                    ? `${offlinePlayersCount} player(s) offline (will auto-pick if absent)`
+                    : 'All players are online and ready.'}
+                </span>
+              </div>
+
+              <button
+                className={classes.startBtn}
+                onClick={handleStartDraftClick}
+                disabled={isStarting || rawPlayers.length === 0}
+              >
+                {isStarting ? 'Starting...' : 'Start Draft'}
+              </button>
+            </div>
+          ) : (
+            <div className={classes.waitingCard}>
+              <div className={classes.waitingSpinner} />
+              <span>Waiting for commissioner to start the draft...</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Confirmation Dialog for Offline Players */}
+      <ConfirmDialog
+        open={confirmModalOpen}
+        dialogTitle="Start Draft with Offline Players?"
+        message={`${offlinePlayersCount} player(s) in this pool are currently offline. If you start now, the pick timer will run for them and trigger auto-picks if they don't take their turn in time. Are you sure you want to start?`}
+        confirmText="Yes, Start Draft"
+        cancelText="Wait for Players"
+        confirmColor="primary"
+        onConfirm={() => {
+          setConfirmModalOpen(false);
+          executeStartDraft();
+        }}
+        onClose={() => setConfirmModalOpen(false)}
+      />
     </div>
   );
 }

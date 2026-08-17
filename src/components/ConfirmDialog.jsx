@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import React, { Fragment } from 'react';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -13,6 +13,10 @@ export default function ConfirmDialog({
   onClose,
   dialogTitle,
   itemName,
+  message,
+  confirmText = 'Delete',
+  cancelText = 'Cancel',
+  confirmColor = 'error',
 }) {
   return (
     <Fragment>
@@ -29,13 +33,13 @@ export default function ConfirmDialog({
         <DialogTitle id="alert-dialog-title">{dialogTitle}</DialogTitle>
         <DialogContent>
           <DialogContentText id="alert-dialog-description">
-            Are you sure you want to delete {itemName}?
+            {message || `Are you sure you want to delete ${itemName}?`}
           </DialogContentText>
         </DialogContent>
         <DialogActions>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button onClick={onConfirm} autoFocus color='error'>
-            Delete
+          <Button onClick={onClose}>{cancelText}</Button>
+          <Button onClick={onConfirm} autoFocus color={confirmColor}>
+            {confirmText}
           </Button>
         </DialogActions>
       </Dialog>
@@ -49,4 +53,8 @@ ConfirmDialog.propTypes = {
   onClose: PropTypes.func,
   itemName: PropTypes.string,
   dialogTitle: PropTypes.string,
+  message: PropTypes.string,
+  confirmText: PropTypes.string,
+  cancelText: PropTypes.string,
+  confirmColor: PropTypes.string,
 };
