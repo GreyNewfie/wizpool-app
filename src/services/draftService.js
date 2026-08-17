@@ -36,8 +36,8 @@ export async function initDraft(poolId, settings, token) {
   }
 }
 
-export async function startDraft(sessionId, token) {
-  const payload = { sessionId };
+export async function startDraft(sessionId, token, playerOrder) {
+  const payload = { sessionId, ...(playerOrder ? { playerOrder } : {}) };
 
   try {
     const response = await fetch(`${BASE_URL}/draft/start`, {
@@ -61,6 +61,54 @@ export async function startDraft(sessionId, token) {
     return updatedDraftSession;
   } catch (error) {
     console.error('Error starting draft:', error);
+    throw error;
+  }
+}
+
+export async function getDraftByPool(poolId, token) {
+  try {
+    const response = await fetch(`${BASE_URL}/draft/pool/${poolId}/session`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Server error details:', errorData);
+      throw new Error(errorData.error || 'Failed to get draft by pool');
+    }
+
+    const { draftSession } = await response.json();
+    return draftSession;
+  } catch (error) {
+    console.error('Error getting draft session by pool:', error);
+    throw error;
+  }
+}
+
+export async function updateDraftSettings(sessionId, updateData, token) {
+  try {
+    const response = await fetch(`${BASE_URL}/draft/session/${sessionId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(updateData),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Server error details:', errorData);
+      throw new Error(errorData.error || 'Failed to update draft settings');
+    }
+
+    const { draftSession } = await response.json();
+    return draftSession;
+  } catch (error) {
+    console.error('Error updating draft settings:', error);
     throw error;
   }
 }

@@ -169,8 +169,9 @@ const poolSlice = createSlice({
       }
     },
     setTeamName: (state, action) => {
-      const { teamName, playerIndex } = action.payload;
-      const player = state.players[playerIndex];
+      const { teamName } = action.payload;
+      const index = action.payload.playerIndex ?? action.payload.index;
+      const player = state.players[index];
 
       if (player) {
         player.teamName = teamName;
