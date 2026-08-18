@@ -357,6 +357,13 @@
   gap: 20px;
 }
 
+.sectionGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
 .cardContainer {
   display: flex;
   flex-direction: column;

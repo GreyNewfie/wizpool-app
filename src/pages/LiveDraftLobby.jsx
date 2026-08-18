@@ -633,107 +633,109 @@ export default function LiveDraftLobby() {
 
         {/* Right Column: Settings, Preview, Launch */}
         <div className={classes.rightColumn}>
-          {/* Draft Settings Card */}
-          <div className={classes.cardContainer}>
-            <div className={classes.cardHeaderRow}>
-              <h2 className={classes.cardTitle}>Draft Configuration</h2>
+          {/* Draft Settings Section */}
+          <div className={classes.sectionGroup}>
+            <div className={classes.columnHeader}>
+              <h2 className={classes.columnTitle}>Draft Configuration</h2>
               <span className={classes.cardSubtext}>
                 {isAdmin ? 'Admin editable' : 'Set by commissioner'}
               </span>
             </div>
 
-            <div className={classes.settingsGrid}>
-              {/* Timer Setting */}
-              <div className={classes.settingItem}>
-                <span className={classes.settingLabel}>Timer per pick</span>
-                {isAdmin ? (
-                  <select
-                    className={classes.selectInput}
-                    value={timePerPick}
-                    onChange={handleTimeChange}
-                  >
-                    {timeOptions.map((sec) => (
-                      <option key={sec} value={sec}>
-                        {sec} seconds
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className={classes.readOnlyValue}>
-                    {timePerPick} seconds
-                  </div>
-                )}
-              </div>
-
-              {/* Pick Sequence */}
-              <div className={classes.settingItem}>
-                <span className={classes.settingLabel}>Pick sequence</span>
-                {isAdmin ? (
-                  <div className={classes.segmentedControl}>
-                    <button
-                      type="button"
-                      className={classNames(classes.segmentBtn, {
-                        [classes.active]: pickSequence === 'snake',
-                      })}
-                      onClick={() => handleSequenceChange('snake')}
+            <div className={classes.cardContainer}>
+              <div className={classes.settingsGrid}>
+                {/* Timer Setting */}
+                <div className={classes.settingItem}>
+                  <span className={classes.settingLabel}>Timer per pick</span>
+                  {isAdmin ? (
+                    <select
+                      className={classes.selectInput}
+                      value={timePerPick}
+                      onChange={handleTimeChange}
                     >
-                      Snake
-                    </button>
-                    <button
-                      type="button"
-                      className={classNames(classes.segmentBtn, {
-                        [classes.active]: pickSequence === 'weighted',
-                      })}
-                      onClick={() => handleSequenceChange('weighted')}
+                      {timeOptions.map((sec) => (
+                        <option key={sec} value={sec}>
+                          {sec} seconds
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className={classes.readOnlyValue}>
+                      {timePerPick} seconds
+                    </div>
+                  )}
+                </div>
+
+                {/* Pick Sequence */}
+                <div className={classes.settingItem}>
+                  <span className={classes.settingLabel}>Pick sequence</span>
+                  {isAdmin ? (
+                    <div className={classes.segmentedControl}>
+                      <button
+                        type="button"
+                        className={classNames(classes.segmentBtn, {
+                          [classes.active]: pickSequence === 'snake',
+                        })}
+                        onClick={() => handleSequenceChange('snake')}
+                      >
+                        Snake
+                      </button>
+                      <button
+                        type="button"
+                        className={classNames(classes.segmentBtn, {
+                          [classes.active]: pickSequence === 'weighted',
+                        })}
+                        onClick={() => handleSequenceChange('weighted')}
+                      >
+                        Linear
+                      </button>
+                    </div>
+                  ) : (
+                    <div className={classes.readOnlyValue}>
+                      {pickSequence === 'snake' ? 'Snake' : 'Linear'}
+                    </div>
+                  )}
+                </div>
+
+                {/* Teams Per Player */}
+                <div className={classes.settingItem}>
+                  <span className={classes.settingLabel}>Teams / player</span>
+                  {isAdmin ? (
+                    <select
+                      className={classes.selectInput}
+                      value={teamsPerPlayer}
+                      onChange={handleTeamsChange}
                     >
-                      Linear
-                    </button>
-                  </div>
-                ) : (
-                  <div className={classes.readOnlyValue}>
-                    {pickSequence === 'snake' ? 'Snake' : 'Linear'}
-                  </div>
-                )}
+                      {maxTeamsOptions.map((t) => (
+                        <option key={t} value={t}>
+                          {t} teams
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className={classes.readOnlyValue}>
+                      {teamsPerPlayer} teams
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Teams Per Player */}
-              <div className={classes.settingItem}>
-                <span className={classes.settingLabel}>Teams / player</span>
-                {isAdmin ? (
-                  <select
-                    className={classes.selectInput}
-                    value={teamsPerPlayer}
-                    onChange={handleTeamsChange}
-                  >
-                    {maxTeamsOptions.map((t) => (
-                      <option key={t} value={t}>
-                        {t} teams
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <div className={classes.readOnlyValue}>
-                    {teamsPerPlayer} teams
-                  </div>
-                )}
+              <div className={classes.summaryFooter}>
+                <span>
+                  Total picks:{' '}
+                  <strong className={classes.summaryHighlight}>
+                    {totalPicks} picks across {teamsPerPlayer} rounds
+                  </strong>
+                </span>
+                <span>Estimated time: ~{estimatedMins} mins</span>
               </div>
-            </div>
-
-            <div className={classes.summaryFooter}>
-              <span>
-                Total picks:{' '}
-                <strong className={classes.summaryHighlight}>
-                  {totalPicks} picks across {teamsPerPlayer} rounds
-                </strong>
-              </span>
-              <span>Estimated time: ~{estimatedMins} mins</span>
             </div>
           </div>
 
-          {/* Draft Flow Preview */}
-          <div className={classes.cardContainer}>
-            <div className={classes.cardHeaderRow}>
-              <h2 className={classes.cardTitle}>Order Flow Preview</h2>
+          {/* Draft Flow Preview Section */}
+          <div className={classes.sectionGroup}>
+            <div className={classes.columnHeader}>
+              <h2 className={classes.columnTitle}>Order Flow Preview</h2>
               <span className={classes.cardSubtext}>
                 {pickSequence === 'snake'
                   ? 'Snake reverses each round'
@@ -741,77 +743,79 @@ export default function LiveDraftLobby() {
               </span>
             </div>
 
-            <div className={classes.flowContainer}>
-              {/* Round 1 */}
-              <div className={classes.flowRow}>
-                <span className={classes.roundLabel}>R1:</span>
-                {orderedPlayers.slice(0, 6).map((player, idx) => {
-                  const pUserId =
-                    player.userId || player.user_id || player.clerkId;
-                  const isOnline = !!(pUserId && onlineUsers[pUserId]);
-                  const isCurrent = pUserId === user?.id;
+            <div className={classes.cardContainer}>
+              <div className={classes.flowContainer}>
+                {/* Round 1 */}
+                <div className={classes.flowRow}>
+                  <span className={classes.roundLabel}>R1:</span>
+                  {orderedPlayers.slice(0, 6).map((player, idx) => {
+                    const pUserId =
+                      player.userId || player.user_id || player.clerkId;
+                    const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                    const isCurrent = pUserId === user?.id;
 
-                  return (
-                    <div
-                      key={player.id || idx}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
+                    return (
                       <div
-                        className={classNames(classes.flowNode, {
-                          [classes.isYou]: isCurrent,
-                          [classes.isOffline]: !isOnline,
-                        })}
+                        key={player.id || idx}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                        }}
                       >
-                        {idx + 1}: {player.name?.split(' ')[0]}
+                        <div
+                          className={classNames(classes.flowNode, {
+                            [classes.isYou]: isCurrent,
+                            [classes.isOffline]: !isOnline,
+                          })}
+                        >
+                          {idx + 1}: {player.name?.split(' ')[0]}
+                        </div>
+                        {idx < Math.min(orderedPlayers.length, 6) - 1 && (
+                          <span className={classes.flowArrow}>→</span>
+                        )}
                       </div>
-                      {idx < Math.min(orderedPlayers.length, 6) - 1 && (
-                        <span className={classes.flowArrow}>→</span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
 
-              {/* Round 2 */}
-              <div className={classes.flowRow}>
-                <span className={classes.roundLabel}>R2:</span>
-                {(pickSequence === 'snake'
-                  ? [...orderedPlayers.slice(0, 6)].reverse()
-                  : orderedPlayers.slice(0, 6)
-                ).map((player, idx) => {
-                  const pUserId =
-                    player.userId || player.user_id || player.clerkId;
-                  const isOnline = !!(pUserId && onlineUsers[pUserId]);
-                  const isCurrent = pUserId === user?.id;
-                  const pickNum = rawPlayers.length + idx + 1;
+                {/* Round 2 */}
+                <div className={classes.flowRow}>
+                  <span className={classes.roundLabel}>R2:</span>
+                  {(pickSequence === 'snake'
+                    ? [...orderedPlayers.slice(0, 6)].reverse()
+                    : orderedPlayers.slice(0, 6)
+                  ).map((player, idx) => {
+                    const pUserId =
+                      player.userId || player.user_id || player.clerkId;
+                    const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                    const isCurrent = pUserId === user?.id;
+                    const pickNum = rawPlayers.length + idx + 1;
 
-                  return (
-                    <div
-                      key={player.id || idx}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                      }}
-                    >
+                    return (
                       <div
-                        className={classNames(classes.flowNode, {
-                          [classes.isYou]: isCurrent,
-                          [classes.isOffline]: !isOnline,
-                        })}
+                        key={player.id || idx}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                        }}
                       >
-                        {pickNum}: {player.name?.split(' ')[0]}
+                        <div
+                          className={classNames(classes.flowNode, {
+                            [classes.isYou]: isCurrent,
+                            [classes.isOffline]: !isOnline,
+                          })}
+                        >
+                          {pickNum}: {player.name?.split(' ')[0]}
+                        </div>
+                        {idx < Math.min(orderedPlayers.length, 6) - 1 && (
+                          <span className={classes.flowArrow}>→</span>
+                        )}
                       </div>
-                      {idx < Math.min(orderedPlayers.length, 6) - 1 && (
-                        <span className={classes.flowArrow}>→</span>
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
           </div>
