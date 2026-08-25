@@ -40,6 +40,7 @@ vi.mock('../src/config/supabaseClient', () => {
       'user-2': [{ userName: 'Sarah Connor', userId: 'user-2' }],
     }),
     track: vi.fn().mockResolvedValue({}),
+    send: vi.fn().mockResolvedValue({}),
   };
 
   return {
@@ -249,5 +250,42 @@ describe('LiveDraftLobby Component', () => {
     expect(
       screen.queryByRole('button', { name: /Start Draft/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it('broadcasts settings update when commissioner changes draft sequence', async () => {
+    const { supabase } = await import('../src/config/supabaseClient');
+    const mockChannel = supabase.channel('lobby-pool-1');
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={['/lobby/pool-1']}>
+          <Routes>
+            <Route path="/lobby/:poolId" element={<LiveDraftLobby />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    const linearBtn = screen.getByRole('button', { name: /Linear/i });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: /Draft Configuration/i }),
+      ).toBeInTheDocument();
+    });
+
+    fireEvent.click(linearBtn);
+
+    await waitFor(() => {
+      expect(mockChannel.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'broadcast',
+          event: 'settings_update',
+          payload: expect.objectContaining({
+            pickSequence: 'weighted',
+          }),
+        }),
+      );
+    });
   });
 });

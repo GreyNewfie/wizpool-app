@@ -46,6 +46,23 @@ export default function LiveDraftLobby() {
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
 
   const debounceTimerRef = useRef(null);
+  const channelRef = useRef(null);
+  const latestSettingsRef = useRef({
+    timePerPick: 60,
+    pickSequence: 'snake',
+    teamsPerPlayer: 3,
+    orderedPlayerIds: [],
+  });
+
+  // Keep latestSettingsRef synchronized on every render
+  useEffect(() => {
+    latestSettingsRef.current = {
+      timePerPick,
+      pickSequence,
+      teamsPerPlayer,
+      orderedPlayerIds,
+    };
+  }, [timePerPick, pickSequence, teamsPerPlayer, orderedPlayerIds]);
 
   const rawPlayers = useMemo(() => pool.players || [], [pool.players]);
   const isAdmin = pool.userRole === 'admin';
@@ -159,7 +176,7 @@ export default function LiveDraftLobby() {
     }
   }, [rawPlayers, orderedPlayerIds]);
 
-  // Realtime Presence Tracking
+  // Realtime Presence & Broadcast Channel
   useEffect(() => {
     if (!poolId || !isLoaded || !user) return;
 
@@ -171,32 +188,40 @@ export default function LiveDraftLobby() {
       },
     });
 
+    channelRef.current = channel;
+
     channel
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         setOnlineUsers(state);
       })
-      .subscribe(async (status) => {
-        if (status === 'SUBSCRIBED') {
-          await channel.track({
-            userName: user.fullName || user.firstName || 'Anonymous',
-            userId: user.id,
-            onlineAt: new Date().toISOString(),
-          });
+      .on('broadcast', { event: 'settings_update' }, ({ payload }) => {
+        if (!payload) return;
+        if (payload.timePerPick !== undefined) {
+          setTimePerPick(payload.timePerPick);
         }
-      });
-
-    return () => {
-      channel.unsubscribe();
-    };
-  }, [poolId, isLoaded, user?.id, user?.fullName, user?.firstName]);
-
-  // Realtime Draft Session Subscription
-  useEffect(() => {
-    if (!poolId) return;
-
-    const sessionChannel = supabase
-      .channel(`session-sync-${poolId}`)
+        if (payload.teamsPerPlayer !== undefined) {
+          setTeamsPerPlayer(payload.teamsPerPlayer);
+        }
+        if (payload.pickSequence !== undefined) {
+          setPickSequence(payload.pickSequence);
+        }
+        if (
+          payload.playerOrder !== undefined &&
+          Array.isArray(payload.playerOrder)
+        ) {
+          setOrderedPlayerIds(payload.playerOrder);
+        }
+      })
+      .on('broadcast', { event: 'draft_started' }, ({ payload }) => {
+        if (payload?.sessionId) {
+          dispatch(setSessionId(payload.sessionId));
+        }
+        if (payload?.pickOrder) {
+          dispatch(setPickOrder(payload.pickOrder));
+        }
+        navigate('/draft');
+      })
       .on(
         'postgres_changes',
         {
@@ -237,12 +262,29 @@ export default function LiveDraftLobby() {
           }
         },
       )
-      .subscribe();
+      .subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          await channel.track({
+            userName: user.fullName || user.firstName || 'Anonymous',
+            userId: user.id,
+            onlineAt: new Date().toISOString(),
+          });
+        }
+      });
 
     return () => {
-      sessionChannel.unsubscribe();
+      channel.unsubscribe();
+      channelRef.current = null;
     };
-  }, [poolId, dispatch, navigate]);
+  }, [
+    poolId,
+    isLoaded,
+    user?.id,
+    user?.fullName,
+    user?.firstName,
+    dispatch,
+    navigate,
+  ]);
 
   // Map ordered IDs to full player objects
   const orderedPlayers = useMemo(() => {
@@ -269,11 +311,29 @@ export default function LiveDraftLobby() {
     return result;
   }, [rawPlayers, orderedPlayerIds]);
 
-  // Debounced Settings Persistence to Backend
+  // Realtime Broadcast & Debounced Settings Persistence to Backend
   const syncSettingsToBackend = useCallback(
     (newSettings) => {
       if (!isAdmin || !draftSession?.id) return;
 
+      const current = latestSettingsRef.current;
+      const merged = {
+        timePerPick: newSettings.timePerPick ?? current.timePerPick,
+        teamsPerPlayer: newSettings.teamsPerPlayer ?? current.teamsPerPlayer,
+        pickSequence: newSettings.pickSequence ?? current.pickSequence,
+        playerOrder: newSettings.playerOrder ?? current.orderedPlayerIds,
+      };
+
+      // 1. Immediately broadcast over WebSocket for 0ms lag
+      if (channelRef.current) {
+        channelRef.current.send({
+          type: 'broadcast',
+          event: 'settings_update',
+          payload: merged,
+        });
+      }
+
+      // 2. Debounce database persistence
       if (debounceTimerRef.current) {
         clearTimeout(debounceTimerRef.current);
       }
@@ -285,11 +345,11 @@ export default function LiveDraftLobby() {
             draftSession.id,
             {
               settings: {
-                timePerPick: newSettings.timePerPick ?? timePerPick,
-                teamsPerPlayer: newSettings.teamsPerPlayer ?? teamsPerPlayer,
-                playerOrder: newSettings.playerOrder ?? orderedPlayerIds,
+                timePerPick: merged.timePerPick,
+                teamsPerPlayer: merged.teamsPerPlayer,
+                playerOrder: merged.playerOrder,
               },
-              pickSequence: newSettings.pickSequence ?? pickSequence,
+              pickSequence: merged.pickSequence,
             },
             token,
           );
@@ -298,15 +358,7 @@ export default function LiveDraftLobby() {
         }
       }, 300);
     },
-    [
-      isAdmin,
-      draftSession?.id,
-      getToken,
-      timePerPick,
-      teamsPerPlayer,
-      orderedPlayerIds,
-      pickSequence,
-    ],
+    [isAdmin, draftSession?.id, getToken],
   );
 
   // Drag and Drop Handler
@@ -382,8 +434,31 @@ export default function LiveDraftLobby() {
     try {
       setIsStarting(true);
       const token = await getToken();
-      await startDraft(draftSession.id, token, orderedPlayerIds);
-      // Navigation will be automatically handled by postgres_changes listener or direct return
+      const updated = await startDraft(
+        draftSession.id,
+        token,
+        latestSettingsRef.current.orderedPlayerIds,
+      );
+
+      // Broadcast start event to all connected lobby members
+      if (channelRef.current) {
+        channelRef.current.send({
+          type: 'broadcast',
+          event: 'draft_started',
+          payload: {
+            sessionId: draftSession.id,
+            pickOrder: updated?.pick_order,
+          },
+        });
+      }
+
+      if (updated?.id) {
+        dispatch(setSessionId(updated.id));
+      }
+      if (updated?.pick_order) {
+        dispatch(setPickOrder(updated.pick_order));
+      }
+
       navigate('/draft');
     } catch (err) {
       console.error('Lobby: Failed to start draft:', err);
