@@ -129,7 +129,9 @@ export default function LiveDraftLobby() {
           if (session.settings?.teamsPerPlayer) {
             setTeamsPerPlayer(session.settings.teamsPerPlayer);
           }
-          if (session.pick_sequence) {
+          if (session.settings?.pickSequence) {
+            setPickSequence(session.settings.pickSequence);
+          } else if (session.pick_sequence) {
             setPickSequence(session.pick_sequence);
           }
           if (
@@ -249,7 +251,9 @@ export default function LiveDraftLobby() {
             if (updated.settings?.teamsPerPlayer) {
               setTeamsPerPlayer(updated.settings.teamsPerPlayer);
             }
-            if (updated.pick_sequence) {
+            if (updated.settings?.pickSequence) {
+              setPickSequence(updated.settings.pickSequence);
+            } else if (updated.pick_sequence) {
               setPickSequence(updated.pick_sequence);
             }
             if (
