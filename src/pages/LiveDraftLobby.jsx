@@ -478,6 +478,61 @@ export default function LiveDraftLobby() {
   const totalPicks = (rawPlayers.length || 0) * (teamsPerPlayer || 3);
   const estimatedMins = Math.round((totalPicks * (timePerPick || 60)) / 60);
 
+  // Calculate round previews based on sequence
+  const previewRounds = useMemo(() => {
+    if (orderedPlayers.length === 0) return [];
+
+    const numPlayers = orderedPlayers.length;
+    const rounds = [];
+
+    // Round 1
+    const r1 = orderedPlayers.map((player, idx) => ({
+      player,
+      pickNum: idx + 1,
+    }));
+    rounds.push({ label: 'R1', picks: r1 });
+
+    if (pickSequence === 'weighted') {
+      if (numPlayers === 10) {
+        // Weighted 10-player matrix Round 2 (picks 11 to 20):
+        const r2Picks = [
+          { pickNum: 11, player: orderedPlayers[6] }, // pos 7
+          { pickNum: 12, player: orderedPlayers[9] }, // pos 10
+          { pickNum: 13, player: orderedPlayers[2] }, // pos 3
+          { pickNum: 14, player: orderedPlayers[8] }, // pos 9
+          { pickNum: 15, player: orderedPlayers[4] }, // pos 5
+          { pickNum: 16, player: orderedPlayers[1] }, // pos 2
+          { pickNum: 17, player: orderedPlayers[7] }, // pos 8
+          { pickNum: 18, player: orderedPlayers[3] }, // pos 4
+          { pickNum: 19, player: orderedPlayers[5] }, // pos 6
+          { pickNum: 20, player: orderedPlayers[0] }, // pos 1
+        ];
+        rounds.push({ label: 'R2', picks: r2Picks });
+      } else {
+        const r2Picks = [...orderedPlayers].reverse().map((player, idx) => ({
+          player,
+          pickNum: numPlayers + idx + 1,
+        }));
+        rounds.push({ label: 'R2', picks: r2Picks });
+      }
+    } else if (pickSequence === 'linear') {
+      const r2Picks = orderedPlayers.map((player, idx) => ({
+        player,
+        pickNum: numPlayers + idx + 1,
+      }));
+      rounds.push({ label: 'R2', picks: r2Picks });
+    } else {
+      // Snake
+      const r2Picks = [...orderedPlayers].reverse().map((player, idx) => ({
+        player,
+        pickNum: numPlayers + idx + 1,
+      }));
+      rounds.push({ label: 'R2', picks: r2Picks });
+    }
+
+    return rounds;
+  }, [orderedPlayers, pickSequence]);
+
   return (
     <div className={classes.lobbyContainer}>
       {/* Top Navigation */}
@@ -758,16 +813,29 @@ export default function LiveDraftLobby() {
                       <button
                         type="button"
                         className={classNames(classes.segmentBtn, {
+                          [classes.active]: pickSequence === 'linear',
+                        })}
+                        onClick={() => handleSequenceChange('linear')}
+                      >
+                        Linear
+                      </button>
+                      <button
+                        type="button"
+                        className={classNames(classes.segmentBtn, {
                           [classes.active]: pickSequence === 'weighted',
                         })}
                         onClick={() => handleSequenceChange('weighted')}
                       >
-                        Linear
+                        Weighted
                       </button>
                     </div>
                   ) : (
                     <div className={classes.readOnlyValue}>
-                      {pickSequence === 'snake' ? 'Snake' : 'Linear'}
+                      {pickSequence === 'snake'
+                        ? 'Snake'
+                        : pickSequence === 'weighted'
+                          ? 'Weighted'
+                          : 'Linear'}
                     </div>
                   )}
                 </div>
@@ -814,83 +882,49 @@ export default function LiveDraftLobby() {
               <span className={classes.cardSubtext}>
                 {pickSequence === 'snake'
                   ? 'Snake reverses each round'
-                  : 'Standard order each round'}
+                  : pickSequence === 'weighted'
+                    ? 'Weighted sequence by position'
+                    : 'Standard order each round'}
               </span>
             </div>
 
             <div className={classes.cardContainer}>
               <div className={classes.flowContainer}>
-                {/* Round 1 */}
-                <div className={classes.flowRow}>
-                  <span className={classes.roundLabel}>R1:</span>
-                  {orderedPlayers.slice(0, 6).map((player, idx) => {
-                    const pUserId =
-                      player.userId || player.user_id || player.clerkId;
-                    const isOnline = !!(pUserId && onlineUsers[pUserId]);
-                    const isCurrent = pUserId === user?.id;
+                {previewRounds.map((round) => (
+                  <div key={round.label} className={classes.flowRow}>
+                    <span className={classes.roundLabel}>{round.label}:</span>
+                    {round.picks.slice(0, 6).map((item, idx) => {
+                      const p = item.player;
+                      const pUserId = p?.userId || p?.user_id || p?.clerkId;
+                      const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                      const isCurrent = pUserId === user?.id;
 
-                    return (
-                      <div
-                        key={player.id || idx}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
-                      >
+                      return (
                         <div
-                          className={classNames(classes.flowNode, {
-                            [classes.isYou]: isCurrent,
-                            [classes.isOffline]: !isOnline,
-                          })}
+                          key={item.pickNum}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}
                         >
-                          {idx + 1}: {player.name?.split(' ')[0]}
+                          <div
+                            className={classNames(classes.flowNode, {
+                              [classes.isYou]: isCurrent,
+                              [classes.isOffline]: !isOnline,
+                            })}
+                          >
+                            {item.pickNum}:{' '}
+                            {p?.name?.split(' ')[0] || `P${item.pickNum}`}
+                          </div>
+                          {idx < Math.min(round.picks.length, 6) - 1 && (
+                            <span className={classes.flowArrow}>→</span>
+                          )}
                         </div>
-                        {idx < Math.min(orderedPlayers.length, 6) - 1 && (
-                          <span className={classes.flowArrow}>→</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Round 2 */}
-                <div className={classes.flowRow}>
-                  <span className={classes.roundLabel}>R2:</span>
-                  {(pickSequence === 'snake'
-                    ? [...orderedPlayers.slice(0, 6)].reverse()
-                    : orderedPlayers.slice(0, 6)
-                  ).map((player, idx) => {
-                    const pUserId =
-                      player.userId || player.user_id || player.clerkId;
-                    const isOnline = !!(pUserId && onlineUsers[pUserId]);
-                    const isCurrent = pUserId === user?.id;
-                    const pickNum = rawPlayers.length + idx + 1;
-
-                    return (
-                      <div
-                        key={player.id || idx}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '6px',
-                        }}
-                      >
-                        <div
-                          className={classNames(classes.flowNode, {
-                            [classes.isYou]: isCurrent,
-                            [classes.isOffline]: !isOnline,
-                          })}
-                        >
-                          {pickNum}: {player.name?.split(' ')[0]}
-                        </div>
-                        {idx < Math.min(orderedPlayers.length, 6) - 1 && (
-                          <span className={classes.flowArrow}>→</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
             </div>
           </div>

@@ -252,7 +252,7 @@ describe('LiveDraftLobby Component', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('broadcasts settings update when commissioner changes draft sequence', async () => {
+  it('broadcasts settings update when commissioner changes draft sequence to linear or weighted', async () => {
     const { supabase } = await import('../src/config/supabaseClient');
     const mockChannel = supabase.channel('lobby-pool-1');
 
@@ -267,6 +267,7 @@ describe('LiveDraftLobby Component', () => {
     );
 
     const linearBtn = screen.getByRole('button', { name: /Linear/i });
+    const weightedBtn = screen.getByRole('button', { name: /Weighted/i });
 
     await waitFor(() => {
       expect(
@@ -275,6 +276,20 @@ describe('LiveDraftLobby Component', () => {
     });
 
     fireEvent.click(linearBtn);
+
+    await waitFor(() => {
+      expect(mockChannel.send).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'broadcast',
+          event: 'settings_update',
+          payload: expect.objectContaining({
+            pickSequence: 'linear',
+          }),
+        }),
+      );
+    });
+
+    fireEvent.click(weightedBtn);
 
     await waitFor(() => {
       expect(mockChannel.send).toHaveBeenCalledWith(
