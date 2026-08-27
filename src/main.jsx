@@ -30,6 +30,7 @@ import { Provider } from 'react-redux';
 import AcceptInvitePage from './pages/AcceptInvitePage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import LiveDraftLobby from './pages/LiveDraftLobby.jsx';
+import LiveDraftPage from './pages/LiveDraftPage.jsx';
 
 // Import publishable key
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -130,6 +131,15 @@ const router = createBrowserRouter(
       element: (
         <ProtectedRoute>
           <LiveDraftLobby />
+        </ProtectedRoute>
+      ),
+      errorElement: <ErrorPage />,
+    },
+    {
+      path: '/live-draft/:poolId',
+      element: (
+        <ProtectedRoute>
+          <LiveDraftPage />
         </ProtectedRoute>
       ),
       errorElement: <ErrorPage />,
