@@ -200,11 +200,13 @@
   width: 100%;
   gap: 36px;
   align-items: flex-start;
+  box-sizing: border-box;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .mainGrid {
     flex-direction: column;
+    gap: 24px;
   }
 }
 
@@ -215,9 +217,10 @@
   width: 480px;
   flex-shrink: 0;
   gap: 14px;
+  box-sizing: border-box;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .leftColumn {
     width: 100%;
   }
@@ -397,7 +400,18 @@
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  min-width: 0;
+  width: 100%;
   gap: 20px;
+  box-sizing: border-box;
+}
+
+.cardsRow {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .sectionGroup {
@@ -405,6 +419,7 @@
   flex-direction: column;
   gap: 10px;
   width: 100%;
+  box-sizing: border-box;
 }
 
 .cardContainer {
@@ -415,6 +430,8 @@
   border-radius: 12px;
   padding: 20px 24px;
   gap: 16px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .cardTitle {
@@ -439,23 +456,27 @@
 
 /* Settings Controls */
 .settingsGrid {
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   width: 100%;
+  box-sizing: border-box;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .settingsGrid {
-    flex-direction: column;
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 
 .settingItem {
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
+  width: 100%;
+  min-width: 0;
   gap: 6px;
+  box-sizing: border-box;
 }
 
 .settingLabel {
@@ -478,6 +499,7 @@
   cursor: pointer;
   outline: none;
   width: 100%;
+  height: 38px;
   box-sizing: border-box;
 }
 
@@ -492,12 +514,16 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 6px;
   padding: 2px;
+  height: 38px;
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .segmentBtn {
-  flex-grow: 1;
+  flex: 1 1 0;
+  min-width: 0;
   text-align: center;
-  padding: 6px 10px;
+  padding: 6px 8px;
   border-radius: 4px;
   font-size: 12px;
   color: #6b7280;
@@ -505,6 +531,7 @@
   border: none;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
 }
 
 .segmentBtn.active {
@@ -514,6 +541,8 @@
 }
 
 .readOnlyValue {
+  display: flex;
+  align-items: center;
   padding: 8px 12px;
   background-color: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.04);
@@ -521,6 +550,8 @@
   font-size: 13px;
   font-weight: 500;
   color: #d1d5db;
+  height: 38px;
+  box-sizing: border-box;
 }
 
 .summaryFooter {
@@ -532,6 +563,10 @@
   justify-content: space-between;
   font-size: 12px;
   color: #6b7280;
+  width: 100%;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .summaryHighlight {
