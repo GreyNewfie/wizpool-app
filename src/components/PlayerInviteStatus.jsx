@@ -20,5 +20,5 @@ export default function PlayerInviteStatus({ status }) {
 }
 
 PlayerInviteStatus.propTypes = {
-  status: PropTypes.oneOf(['accepted', 'pending']).isRequired,
+  status: PropTypes.oneOf(['accepted', 'pending']),
 };

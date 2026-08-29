@@ -199,7 +199,13 @@ export default function PoolHomePage() {
                   playerStanding={playerStanding}
                 />
                 {pool.draftSession?.status === 'pre_draft' ? (
-                  <PlayerInviteStatus status={player.inviteStatus} />
+                  <PlayerInviteStatus
+                    status={
+                      player.inviteStatus === 'accepted'
+                        ? 'accepted'
+                        : 'pending'
+                    }
+                  />
                 ) : (
                   <PlayerWinsTracker
                     player={player}
