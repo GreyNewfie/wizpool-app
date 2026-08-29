@@ -142,6 +142,32 @@ export async function makePick(sessionId, teamKey, token) {
   }
 }
 
+export async function getDraftPicks(sessionId, token) {
+  try {
+    const response = await fetch(
+      `${BASE_URL}/draft/session/${sessionId}/picks`,
+      {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Server error details:', errorData);
+      throw new Error(errorData.error || 'Failed to fetch draft picks');
+    }
+
+    const { picks } = await response.json();
+    return picks;
+  } catch (error) {
+    console.error('Error getting draft picks:', error);
+    throw error;
+  }
+}
+
 export async function getDraft(sessionId, token) {
   try {
     const response = await fetch(`${BASE_URL}/draft/session/${sessionId}`, {
