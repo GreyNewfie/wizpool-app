@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import './styles.css';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
@@ -6,31 +7,26 @@ import CreatePoolPage from './pages/CreatePoolPage.jsx';
 import DraftPage from './pages/DraftPage.jsx';
 import ChooseAssignmentMethodPage from './pages/ChooseAssignmentMethodPage.jsx';
 import ChoosePlayerPage from './pages/ChoosePlayerPage.jsx';
-import LiveDraftSettingsPage from './pages/LiveDraftSettingsPage.jsx';
 import SendInvitesPage from './pages/SendInvitesPage.jsx';
 import ErrorPage from './pages/ErrorPage.jsx';
 import ChooseTeamsPage from './pages/ChooseTeamsPage.jsx';
-import PoolHomePage from './pages/PoolHomePage.jsx';
 import PoolPlayersPage from './pages/PoolPlayersPage.jsx';
 import PoolPicksPage from './pages/PoolPicksPage.jsx';
-import SettingsPage from './pages/SettingsPage.jsx';
 import ManagePlayersPage from './pages/ManagePlayersPage.jsx';
 import ReassignTeamsPage from './pages/ReassignTeamsPage.jsx';
 import ThemeProvider from './context/ThemeContext.jsx';
 import ChooseLeaguePage from './pages/ChooseLeaguePage.jsx';
 import DeletePoolPage from './pages/DeletePoolPage.jsx';
-import InvitePage from './pages/InvitePage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import store from './state/store';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import ProtectedPoolRoute from './components/ProtectedPoolRoute.jsx';
+import Loading from './components/Loading.jsx';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import { ClerkProvider } from '@clerk/clerk-react';
 import { Provider } from 'react-redux';
 import AcceptInvitePage from './pages/AcceptInvitePage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
-import LiveDraftLobby from './pages/LiveDraftLobby.jsx';
-import LiveDraftPage from './pages/LiveDraftPage.jsx';
 
 // Import publishable key
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
@@ -38,6 +34,15 @@ const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 if (!PUBLISHABLE_KEY) {
   throw new Error('Add your Clerk publishable key to the .env.local file');
 }
+
+const LiveDraftLobby = lazy(() => import('./pages/LiveDraftLobby.jsx'));
+const LiveDraftPage = lazy(() => import('./pages/LiveDraftPage.jsx'));
+const LiveDraftSettingsPage = lazy(
+  () => import('./pages/LiveDraftSettingsPage.jsx'),
+);
+const PoolHomePage = lazy(() => import('./pages/PoolHomePage.jsx'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
+const InvitePage = lazy(() => import('./pages/InvitePage.jsx'));
 
 const router = createBrowserRouter(
   [
@@ -87,7 +92,9 @@ const router = createBrowserRouter(
       path: '/live-draft-settings',
       element: (
         <ProtectedRoute>
-          <LiveDraftSettingsPage />
+          <Suspense fallback={<Loading />}>
+            <LiveDraftSettingsPage />
+          </Suspense>
         </ProtectedRoute>
       ),
     },
@@ -130,7 +137,9 @@ const router = createBrowserRouter(
       path: '/lobby/:poolId',
       element: (
         <ProtectedRoute>
-          <LiveDraftLobby />
+          <Suspense fallback={<Loading />}>
+            <LiveDraftLobby />
+          </Suspense>
         </ProtectedRoute>
       ),
       errorElement: <ErrorPage />,
@@ -139,7 +148,9 @@ const router = createBrowserRouter(
       path: '/live-draft/:poolId',
       element: (
         <ProtectedRoute>
-          <LiveDraftPage />
+          <Suspense fallback={<Loading />}>
+            <LiveDraftPage />
+          </Suspense>
         </ProtectedRoute>
       ),
       errorElement: <ErrorPage />,
@@ -148,7 +159,9 @@ const router = createBrowserRouter(
       path: '/pool-home',
       element: (
         <ProtectedPoolRoute>
-          <PoolHomePage />
+          <Suspense fallback={<Loading />}>
+            <PoolHomePage />
+          </Suspense>
         </ProtectedPoolRoute>
       ),
       errorElement: <ErrorPage />,
@@ -175,7 +188,9 @@ const router = createBrowserRouter(
       path: '/pool-settings',
       element: (
         <ProtectedPoolRoute>
-          <SettingsPage />
+          <Suspense fallback={<Loading />}>
+            <SettingsPage />
+          </Suspense>
         </ProtectedPoolRoute>
       ),
       errorElement: <ErrorPage />,
@@ -211,7 +226,9 @@ const router = createBrowserRouter(
       path: '/invite',
       element: (
         <ProtectedPoolRoute>
-          <InvitePage />
+          <Suspense fallback={<Loading />}>
+            <InvitePage />
+          </Suspense>
         </ProtectedPoolRoute>
       ),
     },
