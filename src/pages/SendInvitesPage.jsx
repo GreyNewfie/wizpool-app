@@ -21,6 +21,7 @@ export default function SendInvitesPage() {
   const { user } = useUser();
   const pool = useSelector((state) => state.pool);
   const draft = useSelector((state) => state.draft);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [emails, setEmails] = useState(() => {
     const savedEmails = localStorage.getItem(`player-emails-${pool.id}`);
     return savedEmails ? JSON.parse(savedEmails) : {};
@@ -41,6 +42,8 @@ export default function SendInvitesPage() {
   }, []);
 
   const handleFinalize = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     try {
       const token = await getToken();
 
@@ -75,12 +78,13 @@ export default function SendInvitesPage() {
       navigate('/pool-home');
     } catch (error) {
       console.error('Failed to finalize pool:', error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
     <div className={classes['page-container']}>
-      {pool.storingPool && <LoadingOverlay />}
       <div className={classes['send-invites-content']}>
         <PageHeader
           headerText="Send Pool Invites"
@@ -118,10 +122,11 @@ export default function SendInvitesPage() {
             </div>
           ))}
         </div>
+        {(pool.storingPool || isSubmitting) && <LoadingOverlay />}
         <PrimaryActionButton
           text="Create Pool & Send Invites"
           handleClick={handleFinalize}
-          disabled={pool.storingPool}
+          disabled={pool.storingPool || isSubmitting}
         />
       </div>
     </div>

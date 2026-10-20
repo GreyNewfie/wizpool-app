@@ -16,7 +16,11 @@ export default function PrimaryActionButton(props) {
   return props.path ? (
     <div className={classes['primary-button-container']}>
       <Link to={props.path} className={linkClasses}>
-        <button className={btnClasses} onClick={props.handleClick}>
+        <button
+          className={btnClasses}
+          onClick={props.handleClick}
+          disabled={props.disabled}
+        >
           <span className={classes['plus-symbol']}>{props.optionalSymbol}</span>
           <span>{props.text}</span>
         </button>
@@ -24,7 +28,11 @@ export default function PrimaryActionButton(props) {
     </div>
   ) : (
     <div className={classes['primary-button-container']}>
-      <button className={btnClasses} onClick={props.handleClick}>
+      <button
+        className={btnClasses}
+        onClick={props.handleClick}
+        disabled={props.disabled}
+      >
         <span className={classes['plus-symbol']}>{props.optionalSymbol}</span>
         <span>{props.text}</span>
       </button>
