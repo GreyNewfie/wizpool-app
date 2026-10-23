@@ -1,4 +1,4 @@
-import { SignUp, useUser, useAuth } from '@clerk/clerk-react';
+import { SignUp, useUser, useAuth, SignIn } from '@clerk/clerk-react';
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -93,11 +93,23 @@ export default function AcceptInvitePage() {
 
   // If user is not signed in, show signup form that redirects back here
   if (!isSignedIn) {
+    const redirectUrl = window.location.pathname + window.location.search;
+    const isExistingUserInvite =
+      searchParams.get('poolId') && !searchParams.get('__clerk_ticket');
+
     return (
       <div className={classes['accept-invite-container']}>
-        <SignUp
-          forceRedirectUrl={window.location.pathname + window.location.search}
-        />
+        {isExistingUserInvite ? (
+          <SignIn
+            forceRedirectUrl={redirectUrl}
+            signUpForceRedirectUrl={redirectUrl}
+          />
+        ) : (
+          <SignUp
+            forceRedirectUrl={redirectUrl}
+            signInForceRedirectUrl={redirectUrl}
+          />
+        )}
       </div>
     );
   }
