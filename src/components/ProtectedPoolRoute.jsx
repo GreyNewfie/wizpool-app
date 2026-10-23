@@ -27,6 +27,13 @@ export default function ProtectedPoolRoute({ children }) {
       try {
         const token = await getToken();
 
+        // If user signed up with a Clerk invitation and hasn't accepted it yet
+        if (user?.publicMetadata?.poolId) {
+          setIsInitializing(false);
+          navigate('/accept-invite');
+          return;
+        }
+
         // First try to get pool from activePoolId
         if (activePoolId) {
           // Always fetch the active pool on initialization to ensure fresh data

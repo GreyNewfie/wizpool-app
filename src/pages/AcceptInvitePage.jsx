@@ -39,6 +39,7 @@ export default function AcceptInvitePage() {
 
       // Step 1: Accept the invitation using poolId
       await acceptInvitation(poolId, token);
+      await user.reload();
       console.log('Invitation accepted successfully');
 
       // Set as active pool
@@ -53,6 +54,8 @@ export default function AcceptInvitePage() {
       navigate('/pool-home');
     } catch (error) {
       console.error('Error processing invitation:', error);
+      await user?.reload();
+      localStorage.setItem('activePoolId', poolId);
       setError(error.message);
     } finally {
       setIsProcessing(false);
