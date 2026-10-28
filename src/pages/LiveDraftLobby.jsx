@@ -627,13 +627,6 @@ export default function LiveDraftLobby() {
                           player.userRole === 'admin';
                         const playerId = player.id || player.player_id;
 
-                        const initials = (player.name || 'P')
-                          .split(' ')
-                          .map((n) => n[0])
-                          .join('')
-                          .toUpperCase()
-                          .slice(0, 2);
-
                         return (
                           <Draggable
                             key={playerId}
@@ -659,9 +652,6 @@ export default function LiveDraftLobby() {
                                   <span className={classes.orderNum}>
                                     {index + 1}
                                   </span>
-                                  <div className={classes.avatar}>
-                                    {initials}
-                                  </div>
                                   <div className={classes.playerMeta}>
                                     <span className={classes.playerName}>
                                       {player.name}
@@ -715,13 +705,6 @@ export default function LiveDraftLobby() {
                     player.role === 'admin' || player.userRole === 'admin';
                   const playerId = player.id || player.player_id;
 
-                  const initials = (player.name || 'P')
-                    .split(' ')
-                    .map((n) => n[0])
-                    .join('')
-                    .toUpperCase()
-                    .slice(0, 2);
-
                   return (
                     <div
                       key={playerId}
@@ -731,7 +714,6 @@ export default function LiveDraftLobby() {
                     >
                       <div className={classes.playerRowLeft}>
                         <span className={classes.orderNum}>{index + 1}</span>
-                        <div className={classes.avatar}>{initials}</div>
                         <div className={classes.playerMeta}>
                           <span className={classes.playerName}>
                             {player.name}
