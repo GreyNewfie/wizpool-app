@@ -66,6 +66,7 @@ export default function LiveDraftLobby() {
 
   const rawPlayers = useMemo(() => pool.players || [], [pool.players]);
   const isAdmin = pool.userRole === 'admin';
+  const canUseWeighted = rawPlayers.length === 10 && teamsPerPlayer === 3;
 
   // Available options
   const timeOptions = [15, 30, 60, 90, 120, 300];
@@ -364,6 +365,16 @@ export default function LiveDraftLobby() {
     },
     [isAdmin, draftSession?.id, getToken],
   );
+
+  // Change pickSequence from weighted if number of players = 10 or teams = 3 changes
+  useEffect(() => {
+    if (pickSequence === 'weighted' && !canUseWeighted) {
+      setPickSequence('snake');
+      if (isAdmin) {
+        syncSettingsToBackend({ pickSequence: 'snake' });
+      }
+    }
+  }, [pickSequence, canUseWeighted, isAdmin, syncSettingsToBackend]);
 
   // Drag and Drop Handler
   const handleDragEnd = (result) => {
@@ -812,6 +823,12 @@ export default function LiveDraftLobby() {
                             [classes.active]: pickSequence === 'weighted',
                           })}
                           onClick={() => handleSequenceChange('weighted')}
+                          disabled={!canUseWeighted}
+                          title={
+                            !canUseWeighted
+                              ? 'Weighted order requires exactly 10 players and 3 teams per player'
+                              : undefined
+                          }
                         >
                           Weighted
                         </button>

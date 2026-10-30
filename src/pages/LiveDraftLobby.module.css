@@ -526,6 +526,11 @@
   font-weight: 500;
 }
 
+.segmentBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .readOnlyValue {
   display: flex;
   align-items: center;
