@@ -64,6 +64,7 @@ export default function LiveDraftPage() {
 
   // Channel ref for cleanup
   const channelRef = useRef(null);
+  const fetchedLeagueRef = useRef(null);
 
   const rawPlayers = useMemo(() => pool.players || [], [pool.players]);
   const isAdmin = pool.userRole === 'admin';
@@ -136,6 +137,7 @@ export default function LiveDraftPage() {
   // Load all teams for the pool's league
   useEffect(() => {
     if (!pool.league) return;
+    if (fetchedLeagueRef.current === pool.league && allTeams.length > 0) return;
 
     const loadTeams = async () => {
       try {
@@ -147,7 +149,7 @@ export default function LiveDraftPage() {
     };
 
     loadTeams();
-  }, [pool.league, getAllTeams]);
+  }, [pool.league, allTeams.length, getAllTeams]);
 
   // --- REAL-TIME SUBSCRIPTIONS ---
 
@@ -345,7 +347,12 @@ export default function LiveDraftPage() {
         timerIntervalRef.current = null;
       }
     };
-  }, [expiresAtTimestamp, draftSession?.status, draftSession?.id, triggerAutoPick]);
+  }, [
+    expiresAtTimestamp,
+    draftSession?.status,
+    draftSession?.id,
+    triggerAutoPick,
+  ]);
 
   // --- DERIVED DATA ---
 
