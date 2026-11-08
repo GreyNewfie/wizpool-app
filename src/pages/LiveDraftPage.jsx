@@ -297,6 +297,9 @@ export default function LiveDraftPage() {
           dispatch(
             setCurrentPickIndex(data.updatedDraft.current_pick_index || 0),
           );
+          if (data.updatedDraft.status === 'completed') {
+            navigate('/pool-home');
+          }
         }
         if (data?.pick) {
           setPicks((prev) => {
@@ -330,10 +333,13 @@ export default function LiveDraftPage() {
     const updateTimer = () => {
       const expiresAt = new Date(expiresAtTimestamp).getTime();
       const now = Date.now();
-      const remaining = Math.max(0, Math.floor((expiresAt - now) / 1000));
+      const remaining = Math.max(0, Math.ceil((expiresAt - now) / 1000));
       setTimeRemaining(remaining);
 
-      if (remaining === 0 && draftSession?.id) {
+      // Commissioner triggers immediately at expiration
+      // other players only triger if 3x have passed and the pick still hasn't updated
+      const autoPickDelay = isAdmin ? 0 : 3000;
+      if (now >= expiresAt + autoPickDelay && draftSession?.id) {
         triggerAutoPick();
       }
     };
