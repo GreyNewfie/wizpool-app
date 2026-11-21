@@ -493,60 +493,64 @@ export default function LiveDraftLobby() {
   const totalPicks = (rawPlayers.length || 0) * (teamsPerPlayer || 3);
   const estimatedMins = Math.round((totalPicks * (timePerPick || 60)) / 60);
 
+  // Weighted pick order for drafts with 10 teams
+  const WEIGHTED_PICKS_BY_POSITION = {
+    1: [1, 20, 26],
+    2: [2, 16, 29],
+    3: [3, 13, 30],
+    4: [4, 18, 25],
+    5: [5, 15, 27],
+    6: [6, 19, 22],
+    7: [7, 11, 28],
+    8: [8, 17, 21],
+    9: [9, 14, 23],
+    10: [10, 12, 24],
+  };
+
   // Calculate round previews based on sequence
   const previewRounds = useMemo(() => {
     if (orderedPlayers.length === 0) return [];
 
     const numPlayers = orderedPlayers.length;
-    const rounds = [];
+    const rounds = teamsPerPlayer || 3;
+    const flat = [];
 
-    // Round 1
-    const r1 = orderedPlayers.map((player, idx) => ({
-      player,
-      pickNum: idx + 1,
-    }));
-    rounds.push({ label: 'R1', picks: r1 });
-
-    if (pickSequence === 'weighted') {
-      if (numPlayers === 10) {
-        // Weighted 10-player matrix Round 2 (picks 11 to 20):
-        const r2Picks = [
-          { pickNum: 11, player: orderedPlayers[6] }, // pos 7
-          { pickNum: 12, player: orderedPlayers[9] }, // pos 10
-          { pickNum: 13, player: orderedPlayers[2] }, // pos 3
-          { pickNum: 14, player: orderedPlayers[8] }, // pos 9
-          { pickNum: 15, player: orderedPlayers[4] }, // pos 5
-          { pickNum: 16, player: orderedPlayers[1] }, // pos 2
-          { pickNum: 17, player: orderedPlayers[7] }, // pos 8
-          { pickNum: 18, player: orderedPlayers[3] }, // pos 4
-          { pickNum: 19, player: orderedPlayers[5] }, // pos 6
-          { pickNum: 20, player: orderedPlayers[0] }, // pos 1
-        ];
-        rounds.push({ label: 'R2', picks: r2Picks });
-      } else {
-        const r2Picks = [...orderedPlayers].reverse().map((player, idx) => ({
-          player,
-          pickNum: numPlayers + idx + 1,
-        }));
-        rounds.push({ label: 'R2', picks: r2Picks });
+    if (pickSequence === 'weighted' && numPlayers === 10) {
+      const slots = new Array(30);
+      console.log('Ordered Players:', orderedPlayers);
+      orderedPlayers.forEach((player, index) => {
+        WEIGHTED_PICKS_BY_POSITION[index - 1].forEach((pickNum) => {
+          slots[pickNum - 1] = player
+        })
+      })
+      flat.push(...slots)
+    } else if (pickSequence === 'snake') {
+      for (let round = 0; round < rounds; round++) {
+        const order = round % 2 === 0 ? orderedPlayers : [...orderedPlayers].reverse();
+        flat.push(...order)
       }
-    } else if (pickSequence === 'linear') {
-      const r2Picks = orderedPlayers.map((player, idx) => ({
-        player,
-        pickNum: numPlayers + idx + 1,
-      }));
-      rounds.push({ label: 'R2', picks: r2Picks });
     } else {
-      // Snake
-      const r2Picks = [...orderedPlayers].reverse().map((player, idx) => ({
-        player,
-        pickNum: numPlayers + idx + 1,
-      }));
-      rounds.push({ label: 'R2', picks: r2Picks });
+      for (let round = 0; round < rounds; round++) {
+        flat.push(...orderedPlayers)
+      }
     }
 
-    return rounds;
-  }, [orderedPlayers, pickSequence]);
+    const preview = [];
+
+    // Show the flat list of picks as picks by round. Number of picks in a round always = numPlayers. 
+    for (let i = 0; i < flat.length; i += numPlayers) {
+      preview.push({
+        // { label: R1, [player: {player}, ]}
+        label: `R${preview.length + 1}`,
+        picks: flat.slice(i, i + numPlayers).map((player, idx) => ({
+          player,
+          pickNum: i + idx + 1,
+        }))
+      })
+    }
+
+    return preview;
+  }, [orderedPlayers, pickSequence, teamsPerPlayer]);
 
   return (
     <div className={classes.lobbyContainer}>
@@ -897,7 +901,7 @@ export default function LiveDraftLobby() {
                   {previewRounds.map((round) => (
                     <div key={round.label} className={classes.flowRow}>
                       <span className={classes.roundLabel}>{round.label}:</span>
-                      {round.picks.slice(0, 6).map((item, idx) => {
+                      {round.picks.map((item, idx) => {
                         const p = item.player;
                         const pUserId = p?.userId || p?.user_id || p?.clerkId;
                         const isOnline = !!(pUserId && onlineUsers[pUserId]);
@@ -921,7 +925,7 @@ export default function LiveDraftLobby() {
                               {item.pickNum}:{' '}
                               {p?.name?.split(' ')[0] || `P${item.pickNum}`}
                             </div>
-                            {idx < Math.min(round.picks.length, 6) - 1 && (
+                            {idx < Math.min(round.picks.length) - 1 && (
                               <span className={classes.flowArrow}>→</span>
                             )}
                           </div>
