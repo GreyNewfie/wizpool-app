@@ -65,6 +65,64 @@ export async function startDraft(sessionId, token, playerOrder) {
   }
 }
 
+export async function pauseDraft(sessionId, token) {
+  const payload = { sessionId }
+
+  try {
+    const response = await fetch(`${BASE_URL}/draft/pause`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Server error details:', errorData);
+      throw new Error(errorData.error || 'Failed to pause draft');
+    }
+
+    const { draftSession: updatedDraftSession } = await response.json();
+
+    console.log('Draft paused:', updatedDraftSession);
+    return updatedDraftSession;
+  } catch (error) {
+    console.error('Error pausing draft:', error);
+    throw error;
+  }
+}
+
+export async function resumeDraft(sessionId, token) {
+  const payload = { sessionId }
+
+  try {
+    const response = await fetch(`${BASE_URL}/draft/resume`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error('Server error details:', errorData);
+      throw new Error(errorData.error || 'Failed to resume draft');
+    }
+
+    const { draftSession: updatedDraftSession } = await response.json();
+
+    console.log('Draft resumed:', updatedDraftSession);
+    return updatedDraftSession;
+  } catch (error) {
+    console.error('Error resuming draft:', error);
+    throw error;
+  }
+}
+
 export async function getDraftByPool(poolId, token) {
   try {
     const response = await fetch(`${BASE_URL}/draft/pool/${poolId}/session`, {
