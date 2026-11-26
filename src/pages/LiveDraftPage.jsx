@@ -20,6 +20,8 @@ import {
   getDraftByPool,
   getDraftPicks,
   makePick,
+  pauseDraft,
+  resumeDraft
 } from '../services/draftService';
 import useApiData from '../utils/useApiData';
 import LoadingOverlay from '../components/LoadingOverlay';
@@ -44,12 +46,18 @@ export default function LiveDraftPage() {
 
   // Timer state
   const [timeRemaining, setTimeRemaining] = useState(0);
+  const [pauseTimeRemaining, setPauseTimeRemaining] = useState(0);
   const timerIntervalRef = useRef(null);
   const autoPickLockRef = useRef({
     expiresAt: null,
     inFlight: false,
     retryAfter: 0,
   });
+  const resumeLockRef = useRef({
+    expiresAt: null,
+    inFlight: false,
+    retryAfter: 0,
+  })
 
   // Pick submission state
   const [selectedTeam, setSelectedTeam] = useState(null);
@@ -265,6 +273,9 @@ export default function LiveDraftPage() {
   const expiresAtTimestamp =
     draftSession?.expires_at || draftSession?.settings?.expires_at;
 
+  const isPaused = draftSession?.status === "paused";
+  const pauseExpiresAt = draftSession?.pause_expires_at ?? null;
+
   const triggerAutoPick = useCallback(async () => {
     if (!draftSession?.id || !expiresAtTimestamp) return;
 
@@ -324,7 +335,58 @@ export default function LiveDraftPage() {
     }
   }, [draftSession?.id, expiresAtTimestamp, getToken, dispatch]);
 
+  const triggerAutoResume = useCallback(async () => {
+    if (!draftSession?.id || !pauseExpiresAt) return;
+
+    const lock = resumeLockRef.current;
+    if (lock.inFlight) return;
+    if (lock.expiresAt === pauseExpiresAt) return;
+    if (Date.now() < lock.retryAfter) return;
+
+    lock.inFlight = true;
+    lock.expiresAt = pauseExpiresAt;
+
+    try {
+      const token = await getToken();
+      const updated = await resumeDraft(draftSession.id, token);
+      if (updated) setDraftSession(updated)
+    } catch (err) {
+      console.error('Auto-resume failed:', err)
+      lock.expiresAt = null;
+      lock.retryAfter = Date.now() + 5000;
+    } finally {
+      lock.inFlight = false;
+    }
+  }, [draftSession?.id, pauseExpiresAt])
+
   useEffect(() => {
+    if (isPaused) {
+      setTimeRemaining(draftSession?.paused_remaining_seconds ?? 0);
+
+      if (!pauseExpiresAt) return;
+
+      const updatePauseTimer = () => {
+        const expiresAt = new Date(pauseExpiresAt).getTime();
+        const now = Date.now();
+        setPauseTimeRemaining(Math.max(0, Math.ceil((expiresAt - now) / 1000)));
+
+        const resumeDelay = isAdmin ? 0 : 3000;
+        if (now >= expiresAt + resumeDelay) triggerAutoResume(); 
+      };
+
+      updatePauseTimer();
+      timerIntervalRef.current = setInterval(updatePauseTimer, 1000);
+
+      return () => {
+        if (timerIntervalRef.current) {
+          clearInterval(timerIntervalRef.current);
+          timerIntervalRef.current = null;
+        }
+      };
+    }
+
+    setPauseTimeRemaining(0);
+
     if (!expiresAtTimestamp || draftSession?.status !== 'drafting') {
       setTimeRemaining(0);
       return;
@@ -335,9 +397,6 @@ export default function LiveDraftPage() {
       const now = Date.now();
       const remaining = Math.max(0, Math.ceil((expiresAt - now) / 1000));
       setTimeRemaining(remaining);
-
-      // Commissioner triggers immediately at expiration
-      // other players only triger if 3x have passed and the pick still hasn't updated
       const autoPickDelay = isAdmin ? 0 : 3000;
       if (now >= expiresAt + autoPickDelay && draftSession?.id) {
         triggerAutoPick();
@@ -352,13 +411,18 @@ export default function LiveDraftPage() {
         clearInterval(timerIntervalRef.current);
         timerIntervalRef.current = null;
       }
-    };
-  }, [
-    expiresAtTimestamp,
-    draftSession?.status,
-    draftSession?.id,
-    triggerAutoPick,
-  ]);
+    };    
+}, [
+  isPaused,
+  pauseExpiresAt,
+  draftSession?.paused_remaining_seconds,
+  draftSession?.status,
+  draftSession?.id,
+  expiresAtTimestamp,
+  isAdmin,
+  triggerAutoPick,
+  triggerAutoResume,
+])
 
   // --- DERIVED DATA ---
 
