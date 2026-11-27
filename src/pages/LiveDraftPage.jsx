@@ -62,6 +62,7 @@ export default function LiveDraftPage() {
   // Pick submission state
   const [selectedTeam, setSelectedTeam] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isPauseSubmitting, setIsPauseSubmitting] = useState(false);
 
   // Search & filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -179,6 +180,19 @@ export default function LiveDraftPage() {
       .on('presence', { event: 'sync' }, () => {
         const state = channel.presenceState();
         setOnlineUsers(state);
+      })
+      // Broadcast: pause or resume
+      .on('broadcast', { event: 'draft_session_updated' }, ({ payload }) => {
+        if (!payload?.session) return;
+
+        setDraftSession(payload.session);
+        dispatch(
+          setCurrentPickIndex(payload.session.current_pick_index || 0),
+        );
+
+        if (payload.session.status === 'completed') {
+          navigate('/pool-home');
+        }
       })
       // Broadcast: pick made
       .on('broadcast', { event: 'pick_made' }, ({ payload }) => {
@@ -349,7 +363,16 @@ export default function LiveDraftPage() {
     try {
       const token = await getToken();
       const updated = await resumeDraft(draftSession.id, token);
-      if (updated) setDraftSession(updated)
+      if (updated) {
+        setDraftSession(updated);
+        if (channelRef.current) {
+          channelRef.current.send({
+            type: 'broadcast',
+            event: 'draft_session_updated',
+            payload: { session: updated },
+          });
+        }
+      }
     } catch (err) {
       console.error('Auto-resume failed:', err)
       lock.expiresAt = null;
@@ -666,12 +689,13 @@ export default function LiveDraftPage() {
   // --- ACTIONS ---
 
   const handleSelectTeam = (team) => {
-    if (!isMyTurn || isSubmitting) return;
+    if (!isMyTurn || isSubmitting || isPaused) return;
     setSelectedTeam(team);
   };
 
   const handleLockInPick = async () => {
-    if (!selectedTeam || !isMyTurn || !draftSession?.id || isSubmitting) return;
+    if (!selectedTeam || !isMyTurn || !draftSession?.id || isSubmitting || isPaused)
+      return;
 
     setIsSubmitting(true);
     try {
@@ -717,6 +741,30 @@ export default function LiveDraftPage() {
     }
   };
 
+  const handleTogglePause = async () => {
+    if (!draftSession?.id || isPauseSubmitting) return;
+    setIsPauseSubmitting(true);
+    try {
+      const token = await getToken();
+      const updated = isPaused
+        ? await resumeDraft(draftSession.id, token)
+        : await pauseDraft(draftSession.id, token);
+      setDraftSession(updated);
+
+      if (updated && channelRef.current) {
+        channelRef.current.send({
+          type: 'broadcast',
+          event: 'draft_session_updated',
+          payload: { session: updated },
+        });
+      }
+    } catch (err) {
+      console.error('Failed to update pause state:', err);
+    } finally {
+      setIsPauseSubmitting(false);
+    }
+  };
+
   // Format timer as M:SS
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60);
@@ -724,7 +772,7 @@ export default function LiveDraftPage() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const isTimerUrgent = timeRemaining <= 10 && timeRemaining > 0;
+  const isTimerUrgent = !isPaused && timeRemaining <= 10 && timeRemaining > 0;
 
   // Team logo URL helper
   const baseUrl = import.meta.env.VITE_BASE_PATH || '/wizpool-app/';
@@ -904,7 +952,9 @@ export default function LiveDraftPage() {
                 )}
                 {item.isCurrent && (
                   <span className={classes.onClockBadge}>
-                    ON CLOCK ({formatTime(timeRemaining)})
+                    {isPaused
+                      ? 'PAUSED'
+                      : `ON CLOCK (${formatTime(timeRemaining)})`}
                   </span>
                 )}
                 {item.isUpNext && (
@@ -940,7 +990,11 @@ export default function LiveDraftPage() {
             <div className={classes.activePickerHeader}>
               <div className={classes.activePickerInfo}>
                 <span className={classes.activePickerLabel}>
-                  {isMyTurn ? "You're On The Clock" : 'On The Clock'}
+                  {isPaused
+                    ? 'Draft Paused'
+                    : isMyTurn
+                      ? "You're On The Clock"
+                      : 'On The Clock'}
                 </span>
                 <span className={classes.activePickerName}>
                   {currentPlayer?.name || 'Unknown'}
@@ -952,16 +1006,39 @@ export default function LiveDraftPage() {
             </div>
 
             <div className={classes.timerSection}>
-              <span className={classes.timerLabel}>Time Remaining</span>
+              <span className={classes.timerLabel}>
+                {isPaused ? 'Paused' : 'Time Remaining'}
+              </span>
               <span
                 className={classNames(classes.timerDisplay, {
                   [classes.timerUrgent]: isTimerUrgent,
-                  [classes.timerExpired]: timeRemaining === 0,
+                  [classes.timerExpired]: !isPaused && timeRemaining === 0,
                 })}
               >
                 {formatTime(timeRemaining)}
               </span>
+              {isPaused && (
+                <span className={classes.pauseResumeLabel}>
+                  Resumes in {formatTime(pauseTimeRemaining)}
+                </span>
+              )}
             </div>
+
+            {isAdmin && (draftSession?.status === 'drafting' || isPaused) && (
+              <button
+                className={classes.pauseBtn}
+                onClick={handleTogglePause}
+                disabled={isPauseSubmitting}
+              >
+                {isPauseSubmitting
+                  ? isPaused
+                    ? 'Resuming...'
+                    : 'Pausing...'
+                  : isPaused
+                    ? 'Resume draft'
+                    : 'Pause draft'}
+              </button>
+            )}
 
             {isMyTurn && selectedTeam ? (
               <div className={classes.selectedTeamPreview}>
@@ -979,7 +1056,9 @@ export default function LiveDraftPage() {
               </div>
             ) : null}
 
-            {isMyTurn ? (
+            {isPaused ? (
+              <div className={classes.waitingBtn}>Draft paused</div>
+            ) : isMyTurn ? (
               <button
                 className={classNames(classes.lockInBtn, {
                   [classes.lockInBtnDisabled]: !selectedTeam || isSubmitting,
