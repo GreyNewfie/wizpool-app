@@ -17,11 +17,12 @@ import {
   setCurrentPickIndex,
 } from '../state/draftSlice';
 import {
+  getDraft,
   getDraftByPool,
   getDraftPicks,
   makePick,
   pauseDraft,
-  resumeDraft
+  resumeDraft,
 } from '../services/draftService';
 import useApiData from '../utils/useApiData';
 import LoadingOverlay from '../components/LoadingOverlay';
@@ -211,6 +212,9 @@ export default function LiveDraftPage() {
           dispatch(
             setCurrentPickIndex(payload.session.current_pick_index || 0),
           );
+          if (payload.session.status === 'completed') {
+            navigate('/pool-home');
+          }
         }
       })
       // Postgres changes: draft_sessions updates
@@ -301,6 +305,45 @@ export default function LiveDraftPage() {
     lock.inFlight = true;
     lock.expiresAt = expiresAtTimestamp;
 
+    const deadlineMoved = (session) => {
+      if (!session) return false;
+      const nextDeadline = session.expires_at
+        ? new Date(session.expires_at).getTime()
+        : null;
+      const previousDeadline = new Date(expiresAtTimestamp).getTime();
+      if (Number.isNaN(nextDeadline) || Number.isNaN(previousDeadline)) {
+        return false;
+      }
+      return nextDeadline !== previousDeadline;
+    };
+
+    const applyDraftUpdate = (session, pick) => {
+      if (session) {
+        setDraftSession(session);
+        dispatch(setCurrentPickIndex(session.current_pick_index || 0));
+        if (session.status === 'completed') {
+          navigate('/pool-home');
+        }
+      }
+      if (pick) {
+        setPicks((prev) => {
+          if (prev.some((p) => p.pick_number === pick.pick_number)) {
+            return prev;
+          }
+          return [...prev, pick].sort((a, b) => a.pick_number - b.pick_number);
+        });
+      }
+    };
+
+    const broadcastPick = (session, pick) => {
+      if (!session || !channelRef.current) return;
+      channelRef.current.send({
+        type: 'broadcast',
+        event: 'pick_made',
+        payload: { pick, session },
+      });
+    };
+
     try {
       const token = await getToken();
       const response = await fetch(
@@ -315,31 +358,40 @@ export default function LiveDraftPage() {
         },
       );
 
-      if (response.ok) {
-        const data = await response.json();
-        if (data?.updatedDraft) {
-          setDraftSession(data.updatedDraft);
-          dispatch(
-            setCurrentPickIndex(data.updatedDraft.current_pick_index || 0),
-          );
-          if (data.updatedDraft.status === 'completed') {
-            navigate('/pool-home');
-          }
-        }
-        if (data?.pick) {
-          setPicks((prev) => {
-            if (prev.some((p) => p.pick_number === data.pick.pick_number)) {
-              return prev;
-            }
-            return [...prev, data.pick].sort(
-              (a, b) => a.pick_number - b.pick_number,
-            );
-          });
-        }
-      } else {
-        lock.expiresAt = null;
-        lock.retryAfter = Date.now() + 5000;
+      const data = await response.json().catch(() => null);
+      const session = data?.updatedDraft;
+      const turnAdvanced = deadlineMoved(session);
+
+      if (
+        response.ok &&
+        data?.message === 'Auto-pick executed successfully' &&
+        session
+      ) {
+        applyDraftUpdate(session, data?.pick);
+        broadcastPick(session, data?.pick);
+        return;
       }
+
+      if (turnAdvanced) {
+        applyDraftUpdate(session, data?.pick);
+        broadcastPick(session, data?.pick);
+        return;
+      }
+
+      const latest = await getDraft(draftSession.id, token).catch(() => null);
+      if (latest && deadlineMoved(latest)) {
+        const latestPicks = await getDraftPicks(draftSession.id, token).catch(
+          () => null,
+        );
+        const newestPick = latestPicks?.[latestPicks.length - 1] ?? null;
+        applyDraftUpdate(latest, null);
+        if (latestPicks) setPicks(latestPicks);
+        broadcastPick(latest, newestPick);
+        return;
+      }
+
+      lock.expiresAt = null;
+      lock.retryAfter = Date.now() + 5000;
     } catch (err) {
       console.error('Auto-pick failed:', err);
       lock.expiresAt = null;
@@ -347,7 +399,7 @@ export default function LiveDraftPage() {
     } finally {
       lock.inFlight = false;
     }
-  }, [draftSession?.id, expiresAtTimestamp, getToken, dispatch]);
+  }, [draftSession?.id, expiresAtTimestamp, getToken, dispatch, navigate]);
 
   const triggerAutoResume = useCallback(async () => {
     if (!draftSession?.id || !pauseExpiresAt) return;
