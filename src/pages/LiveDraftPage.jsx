@@ -48,6 +48,7 @@ export default function LiveDraftPage() {
   // Timer state
   const [timeRemaining, setTimeRemaining] = useState(0);
   const [pauseTimeRemaining, setPauseTimeRemaining] = useState(0);
+  const [countdownTick, setCountdownTick] = useState(0);
   const timerIntervalRef = useRef(null);
   const autoPickLockRef = useRef({
     expiresAt: null,
@@ -293,6 +294,15 @@ export default function LiveDraftPage() {
 
   const isPaused = draftSession?.status === "paused";
   const pauseExpiresAt = draftSession?.pause_expires_at ?? null;
+  const startsAt = draftSession?.settings?.startsAt ?? null;
+  const startCountdown = (() => {
+    void countdownTick;
+    if (!startsAt || draftSession?.status !== 'drafting') return 0;
+    const remainingMs = new Date(startsAt).getTime() - Date.now();
+    if (Number.isNaN(remainingMs)) return 0;
+    return Math.max(0, Math.ceil(remainingMs / 1000));
+  })();
+  const isStartCountdown = startCountdown > 0;
 
   const triggerAutoPick = useCallback(async () => {
     if (!draftSession?.id || !expiresAtTimestamp) return;
@@ -468,8 +478,16 @@ export default function LiveDraftPage() {
     }
 
     const updateTimer = () => {
-      const expiresAt = new Date(expiresAtTimestamp).getTime();
       const now = Date.now();
+      if (startsAt) {
+        const startsAtMs = new Date(startsAt).getTime();
+        if (!Number.isNaN(startsAtMs) && now < startsAtMs) {
+          setTimeRemaining(draftSession?.settings?.timePerPick || 60);
+          return;
+        }
+      }
+
+      const expiresAt = new Date(expiresAtTimestamp).getTime();
       const remaining = Math.max(0, Math.ceil((expiresAt - now) / 1000));
       setTimeRemaining(remaining);
       const autoPickDelay = isAdmin ? 0 : 3000;
@@ -494,10 +512,26 @@ export default function LiveDraftPage() {
   draftSession?.status,
   draftSession?.id,
   expiresAtTimestamp,
+  startsAt,
+  draftSession?.settings?.timePerPick,
   isAdmin,
   triggerAutoPick,
   triggerAutoResume,
 ])
+
+  useEffect(() => {
+    if (!startsAt || draftSession?.status !== 'drafting') return;
+
+    const startsAtMs = new Date(startsAt).getTime();
+    if (Number.isNaN(startsAtMs) || Date.now() >= startsAtMs) return;
+
+    const intervalId = setInterval(() => {
+      setCountdownTick((tick) => tick + 1);
+      if (Date.now() >= startsAtMs) clearInterval(intervalId);
+    }, 250);
+
+    return () => clearInterval(intervalId);
+  }, [startsAt, draftSession?.status]);
 
   // --- DERIVED DATA ---
 
@@ -741,12 +775,19 @@ export default function LiveDraftPage() {
   // --- ACTIONS ---
 
   const handleSelectTeam = (team) => {
-    if (!isMyTurn || isSubmitting || isPaused) return;
+    if (!isMyTurn || isSubmitting || isPaused || isStartCountdown) return;
     setSelectedTeam(team);
   };
 
   const handleLockInPick = async () => {
-    if (!selectedTeam || !isMyTurn || !draftSession?.id || isSubmitting || isPaused)
+    if (
+      !selectedTeam ||
+      !isMyTurn ||
+      !draftSession?.id ||
+      isSubmitting ||
+      isPaused ||
+      isStartCountdown
+    )
       return;
 
     setIsSubmitting(true);
@@ -794,7 +835,7 @@ export default function LiveDraftPage() {
   };
 
   const handleTogglePause = async () => {
-    if (!draftSession?.id || isPauseSubmitting) return;
+    if (!draftSession?.id || isPauseSubmitting || isStartCountdown) return;
     setIsPauseSubmitting(true);
     try {
       const token = await getToken();
@@ -1080,7 +1121,7 @@ export default function LiveDraftPage() {
               <button
                 className={classes.pauseBtn}
                 onClick={handleTogglePause}
-                disabled={isPauseSubmitting}
+                disabled={isPauseSubmitting || isStartCountdown}
               >
                 {isPauseSubmitting
                   ? isPaused
@@ -1116,7 +1157,7 @@ export default function LiveDraftPage() {
                   [classes.lockInBtnDisabled]: !selectedTeam || isSubmitting,
                 })}
                 onClick={handleLockInPick}
-                disabled={!selectedTeam || isSubmitting}
+                disabled={!selectedTeam || isSubmitting || isStartCountdown}
               >
                 {isSubmitting
                   ? 'Locking in...'
@@ -1257,10 +1298,10 @@ export default function LiveDraftPage() {
                               type="button"
                               className={classNames(classes.teamCard, {
                                 [classes.teamCardSelected]: isSelected,
-                                [classes.teamCardDisabled]: !isMyTurn,
+                                [classes.teamCardDisabled]: !isMyTurn || isStartCountdown,
                               })}
                               onClick={() => handleSelectTeam(team)}
-                              disabled={!isMyTurn || isSubmitting}
+                              disabled={!isMyTurn || isSubmitting || isStartCountdown}
                             >
                               <div className={classes.teamCardLogo}>
                                 <img
@@ -1412,6 +1453,28 @@ export default function LiveDraftPage() {
           Board ({rawPlayers.length})
         </button>
       </div>
+
+      {isStartCountdown && (
+        <div
+          className={classes.startCountdownOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="draft-start-countdown-title"
+        >
+          <div className={classes.startCountdownCard}>
+            <span className={classes.startCountdownLabel}>Live draft</span>
+            <h2
+              id="draft-start-countdown-title"
+              className={classes.startCountdownTitle}
+            >
+              Draft starting
+            </h2>
+            <span className={classes.startCountdownTime}>
+              {formatTime(startCountdown)}
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
