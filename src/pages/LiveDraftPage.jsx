@@ -951,24 +951,30 @@ export default function LiveDraftPage() {
           <div className={classes.activePickerCard}>
             <div className={classes.activePickerHeader}>
               <div className={classes.activePickerInfo}>
-                <span className={classes.activePickerLabel}>
-                  {isPaused
-                    ? 'Draft Paused'
-                    : isMyTurn
-                      ? "You're On The Clock"
-                      : 'On The Clock'}
+                <span
+                  className={classNames(classes.activePickerLabel, {
+                    [classes.activePickerLabelMine]: isMyTurn,
+                  })}
+                >
+                  {isMyTurn ? "You're On The Clock" : 'On The Clock'}
                 </span>
-                <span className={classes.activePickerName}>
-                  {currentPlayer?.name || 'Unknown'}
-                </span>
+                <div className={classes.activePickerNameRow}>
+                  <span className={classes.activePickerName}>
+                    {currentPlayer?.name || 'Unknown'}
+                  </span>
+                  <span className={classes.activePickNumber}>
+                    Pick #{currentPickNum}
+                  </span>
+                </div>
               </div>
-              <span className={classes.activePickNumber}>
-                Pick #{currentPickNum}
-              </span>
             </div>
 
             <div className={classes.timerSection}>
-              <span className={classes.timerLabel}>
+              <span
+                className={classNames(classes.timerLabel, {
+                  [classes.timerLabelPaused]: isPaused,
+                })}
+              >
                 {isPaused ? 'Paused' : 'Time Remaining'}
               </span>
               <span
@@ -1018,9 +1024,7 @@ export default function LiveDraftPage() {
               </div>
             ) : null}
 
-            {isPaused ? (
-              <div className={classes.waitingBtn}>Draft paused</div>
-            ) : isMyTurn ? (
+            {!isPaused && isMyTurn && (
               <button
                 className={classNames(classes.lockInBtn, {
                   [classes.lockInBtnDisabled]: !selectedTeam || isSubmitting,
@@ -1034,10 +1038,6 @@ export default function LiveDraftPage() {
                     ? `Lock In ${selectedTeam.city} ${selectedTeam.name}`
                     : 'Select a team below'}
               </button>
-            ) : (
-              <div className={classes.waitingBtn}>
-                Waiting for {currentPlayer?.name || 'picker'}...
-              </div>
             )}
           </div>
 
@@ -1108,10 +1108,13 @@ export default function LiveDraftPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <div className={classes.filterPills}>
+            <div className={classes.filterTabs} role="tablist">
               <button
-                className={classNames(classes.filterPill, {
-                  [classes.filterPillActive]: conferenceFilter === 'all',
+                type="button"
+                role="tab"
+                aria-selected={conferenceFilter === 'all'}
+                className={classNames(classes.filterTab, {
+                  [classes.filterTabActive]: conferenceFilter === 'all',
                 })}
                 onClick={() => setConferenceFilter('all')}
               >
@@ -1119,8 +1122,11 @@ export default function LiveDraftPage() {
               </button>
               {conferenceCounts.AFC !== undefined && (
                 <button
-                  className={classNames(classes.filterPill, {
-                    [classes.filterPillActive]: conferenceFilter === 'AFC',
+                  type="button"
+                  role="tab"
+                  aria-selected={conferenceFilter === 'AFC'}
+                  className={classNames(classes.filterTab, {
+                    [classes.filterTabActive]: conferenceFilter === 'AFC',
                   })}
                   onClick={() => setConferenceFilter('AFC')}
                 >
@@ -1129,8 +1135,11 @@ export default function LiveDraftPage() {
               )}
               {conferenceCounts.NFC !== undefined && (
                 <button
-                  className={classNames(classes.filterPill, {
-                    [classes.filterPillActive]: conferenceFilter === 'NFC',
+                  type="button"
+                  role="tab"
+                  aria-selected={conferenceFilter === 'NFC'}
+                  className={classNames(classes.filterTab, {
+                    [classes.filterTabActive]: conferenceFilter === 'NFC',
                   })}
                   onClick={() => setConferenceFilter('NFC')}
                 >
