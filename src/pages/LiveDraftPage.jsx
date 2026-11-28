@@ -543,7 +543,6 @@ export default function LiveDraftPage() {
   const numPlayers = rawPlayers.length || 1;
 
   const currentPlayerId = pickOrder[currentPickIndex];
-  const currentRound = Math.floor(currentPickIndex / numPlayers) + 1;
   const currentPickNum = currentPickIndex + 1;
 
   // Map player IDs to player objects
@@ -699,55 +698,6 @@ export default function LiveDraftPage() {
   // Draft progress
   const progressPercent =
     totalPicks > 0 ? Math.round((picks.length / totalPicks) * 100) : 0;
-
-  // Draft order queue (previous, current, upcoming)
-  const draftOrderQueue = useMemo(() => {
-    const queue = [];
-    const windowSize = 5;
-    const startIndex = Math.max(0, currentPickIndex - 2);
-
-    for (
-      let i = startIndex;
-      i < Math.min(totalPicks, currentPickIndex + windowSize);
-      i++
-    ) {
-      const pid = pickOrder[i];
-      const player = pid ? playerMap.get(pid) : null;
-      const pick = picks.find((p) => p.pick_number === i + 1);
-
-      queue.push({
-        pickIndex: i,
-        pickNumber: i + 1,
-        player,
-        pick,
-        isCurrent: i === currentPickIndex,
-        isPast: i < currentPickIndex,
-        isUpNext: i === currentPickIndex + 1,
-        round: Math.floor(i / numPlayers) + 1,
-      });
-    }
-    return queue;
-  }, [pickOrder, playerMap, picks, currentPickIndex, totalPicks, numPlayers]);
-
-  // My next pick info
-  const myNextPick = useMemo(() => {
-    if (!user) return null;
-    for (let i = currentPickIndex; i < totalPicks; i++) {
-      const pid = pickOrder[i];
-      const player = pid ? playerMap.get(pid) : null;
-      if (!player) continue;
-      const pUserId = player.userId || player.user_id || player.clerkId;
-      if (pUserId === user.id) {
-        return {
-          pickIndex: i,
-          pickNumber: i + 1,
-          round: Math.floor(i / numPlayers) + 1,
-          picksAway: i - currentPickIndex,
-        };
-      }
-    }
-    return null;
-  }, [pickOrder, playerMap, user, currentPickIndex, totalPicks, numPlayers]);
 
   // Draft board data: for each player, their picks by round
   const draftBoardData = useMemo(() => {
@@ -950,10 +900,6 @@ export default function LiveDraftPage() {
           <div className={classes.roundInfo}>
             <span className={classes.roundDot} />
             <span className={classes.roundText}>
-              Round {currentRound} of {totalRounds}
-            </span>
-            <span className={classes.bullet}>•</span>
-            <span className={classes.pickText}>
               Pick {currentPickNum} of {totalPicks}
             </span>
           </div>
@@ -991,83 +937,6 @@ export default function LiveDraftPage() {
             <span className={classes.connectedLabel}>Connected</span>
           </div>
         </div>
-      </div>
-
-      {/* Horizontal Draft Order Queue */}
-      <div className={classes.orderQueue}>
-        <div className={classes.orderQueueLabel}>
-          <svg
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#6768A9"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <polyline points="12 6 12 12 16 14" />
-          </svg>
-          <span className={classes.orderQueueText}>Draft Order</span>
-        </div>
-        <div className={classes.orderQueueScroll}>
-          {draftOrderQueue.map((item) => {
-            const pUserId =
-              item.player?.userId ||
-              item.player?.user_id ||
-              item.player?.clerkId;
-            const isMe = pUserId === user?.id;
-            const teamObj = item.pick ? getTeamByKey(item.pick.team_key) : null;
-
-            return (
-              <div
-                key={item.pickIndex}
-                className={classNames(classes.queueItem, {
-                  [classes.queueItemCurrent]: item.isCurrent,
-                  [classes.queueItemPast]: item.isPast,
-                  [classes.queueItemUpNext]: item.isUpNext,
-                })}
-              >
-                <span className={classes.queuePickNum}>#{item.pickNumber}</span>
-                <span
-                  className={classNames(classes.queuePlayerName, {
-                    [classes.queuePlayerNameCurrent]: item.isCurrent,
-                  })}
-                >
-                  {item.player?.name || 'Unknown'}
-                  {isMe && ' (You)'}
-                </span>
-                {item.pick && (
-                  <span className={classes.queuePickBadge}>
-                    {item.pick.team_key} ✓
-                  </span>
-                )}
-                {item.isCurrent && (
-                  <span className={classes.onClockBadge}>
-                    {isPaused
-                      ? 'PAUSED'
-                      : `ON CLOCK (${formatTime(timeRemaining)})`}
-                  </span>
-                )}
-                {item.isUpNext && (
-                  <span className={classes.upNextBadge}>UP NEXT</span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        {myNextPick && (
-          <div className={classes.myNextPickInfo}>
-            <span className={classes.myNextPickLabel}>Your Next Pick:</span>
-            <span className={classes.myNextPickDetail}>
-              Rd {myNextPick.round} • Pick #{myNextPick.pickNumber}
-            </span>
-            <span className={classes.myNextPickAway}>
-              (in {myNextPick.picksAway} picks)
-            </span>
-          </div>
-        )}
       </div>
 
       {/* Desktop 3-Column Layout */}
