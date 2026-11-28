@@ -707,7 +707,8 @@ export default function LiveDraftPage() {
       const rounds = [];
       for (let r = 0; r < totalRounds; r++) {
         const roundPick = playerPicks.find((pick) => {
-          const pickRound = Math.floor((pick.pick_number - 1) / numPlayers);
+          // pick_number is the 0-based current_pick_index stored with the pick
+          const pickRound = Math.floor(Number(pick.pick_number) / numPlayers);
           return pickRound === r;
         });
         rounds.push(roundPick || null);
@@ -1080,7 +1081,7 @@ export default function LiveDraftPage() {
                         </span>
                         <span className={classes.myRosterPickInfo}>
                           Round {roundIdx + 1}
-                          {pick && ` • Pick #${pick.pick_number}`}
+                          {pick && ` • Pick #${Number(pick.pick_number) + 1}`}
                         </span>
                       </div>
                     </div>
