@@ -193,8 +193,15 @@
   color: #10b981;
 }
 
-/* 2-Column Layout */
 .mainGrid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 28px;
+  box-sizing: border-box;
+}
+
+.topRow {
   display: flex;
   flex-direction: row;
   width: 100%;
@@ -205,6 +212,10 @@
 
 @media (max-width: 1024px) {
   .mainGrid {
+    gap: 24px;
+  }
+
+  .topRow {
     flex-direction: column;
     gap: 24px;
   }
@@ -232,11 +243,13 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  min-height: 28px;
 }
 
 .columnTitle {
   font-size: 14px;
   font-weight: 600;
+  line-height: 20px;
   color: #ffffff;
 }
 
@@ -256,6 +269,7 @@
   color: #9ca3af;
   font-size: 12px;
   font-weight: 500;
+  line-height: 20px;
   cursor: pointer;
   padding: 4px 6px;
   border-radius: 4px;
@@ -381,23 +395,21 @@
   background-color: #4b5563;
 }
 
-/* Right Column: Settings, Summary, Flow, Launch */
-.rightColumn {
+.configColumn {
   display: flex;
   flex-direction: column;
-  flex-grow: 1;
+  flex: 1;
   min-width: 0;
-  width: 100%;
-  gap: 20px;
+  gap: 14px;
   box-sizing: border-box;
 }
 
-.cardsRow {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-  box-sizing: border-box;
+.headerMeta {
+  padding: 4px 6px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #6b7280;
 }
 
 .sectionGroup {
@@ -568,8 +580,10 @@
 /* Draft Flow Preview */
 .flowContainer {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 32px;
+  width: 100%;
 }
 
 .flowRow {
@@ -578,6 +592,8 @@
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+  width: max-content;
+  max-width: 100%;
 }
 
 .roundLabel {

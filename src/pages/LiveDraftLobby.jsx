@@ -606,8 +606,8 @@ export default function LiveDraftLobby() {
         </div>
       </div>
 
-      {/* 2-Column Main Content Area */}
       <div className={classes.mainGrid}>
+        <div className={classes.topRow}>
         {/* Left Column: Player Order List */}
         <div className={classes.leftColumn}>
           <div className={classes.columnHeader}>
@@ -762,14 +762,10 @@ export default function LiveDraftLobby() {
           </div>
         </div>
 
-        {/* Right Column: Settings, Preview, Launch */}
-        <div className={classes.rightColumn}>
-          <div className={classes.cardsRow}>
-            {/* Draft Settings Section */}
-            <div className={classes.sectionGroup}>
+        <div className={classes.configColumn}>
               <div className={classes.columnHeader}>
-                <h2 className={classes.columnTitle}>Draft Configuration</h2>
-                <span className={classes.cardSubtext}>
+                <span className={classes.columnTitle}>Draft Configuration</span>
+                <span className={classes.headerMeta}>
                   {isAdmin ? 'Admin editable' : 'Set by commissioner'}
                 </span>
               </div>
@@ -881,9 +877,10 @@ export default function LiveDraftLobby() {
                   <span>Estimated time: ~{estimatedMins} mins</span>
                 </div>
               </div>
-            </div>
+        </div>
+        </div>
 
-            {/* Draft Flow Preview Section */}
+        {/* Draft Flow Preview Section */}
             <div className={classes.sectionGroup}>
               <div className={classes.columnHeader}>
                 <h2 className={classes.columnTitle}>Order Flow Preview</h2>
@@ -936,7 +933,6 @@ export default function LiveDraftLobby() {
                 </div>
               </div>
             </div>
-          </div>
 
           {/* Launch / Waiting Section */}
           {isAdmin ? (
@@ -964,7 +960,6 @@ export default function LiveDraftLobby() {
               <span>Waiting for commissioner to start the draft...</span>
             </div>
           )}
-        </div>
       </div>
 
       {/* Confirmation Dialog for Offline Players */}
