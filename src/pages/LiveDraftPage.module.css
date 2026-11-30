@@ -72,11 +72,8 @@
 }
 
 .leagueBadge {
-  padding: 2px 8px;
-  background: rgba(103, 104, 169, 0.2);
-  border: 1px solid rgba(103, 104, 169, 0.3);
-  border-radius: 4px;
-  font-size: 11px;
+  padding: 0px 8px;
+  font-size: 13px;
   font-weight: 600;
   color: #8b8cd4;
   text-transform: uppercase;
@@ -100,6 +97,17 @@
   gap: 6px;
   flex: 1;
   max-width: 400px;
+}
+
+.topHeaderPlayer {
+  flex-wrap: wrap;
+}
+
+.topHeaderPlayer .headerCenter {
+  order: 3;
+  flex: 1 0 100%;
+  width: 100%;
+  max-width: none;
 }
 
 .roundInfo {

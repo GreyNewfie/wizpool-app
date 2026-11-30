@@ -903,7 +903,11 @@ export default function LiveDraftPage() {
   return (
     <div className={classes.draftContainer}>
       {/* Top Navigation & Progress Header */}
-      <div className={classes.topHeader}>
+      <div
+        className={classNames(classes.topHeader, {
+          [classes.topHeaderPlayer]: !isAdmin,
+        })}
+      >
         <div className={classes.headerLeft}>
           <button
             className={classes.lobbyBtn}
