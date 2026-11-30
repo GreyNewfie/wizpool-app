@@ -40,6 +40,23 @@ function teamGroupLabel(team) {
   return [team.conference, team.division].filter(Boolean).join(' ');
 }
 
+// 0-based indexes in pick_order for one player. Snake, linear, and weighted
+// orders all live in that list, so roster slots can show the real pick number.
+function pickSlotsForPlayer(pickOrder, playerId, totalRounds) {
+  const fallback = Array.from({ length: totalRounds }, (_, index) => index);
+  if (playerId == null || !Array.isArray(pickOrder) || pickOrder.length === 0) {
+    return fallback;
+  }
+
+  const targetId = String(playerId);
+  const slots = [];
+  pickOrder.forEach((id, index) => {
+    if (String(id) === targetId) slots.push(index);
+  });
+
+  return slots.length > 0 ? slots : fallback;
+}
+
 export default function LiveDraftPage() {
   const { poolId } = useParams();
   const navigate = useNavigate();
@@ -714,6 +731,21 @@ export default function LiveDraftPage() {
     });
   }, [picks, playerMap, user]);
 
+  const myPlayerId = useMemo(() => {
+    if (!user) return null;
+    const me = rawPlayers.find((player) => {
+      const pUserId = player.userId || player.user_id || player.clerkId;
+      return pUserId === user.id;
+    });
+    if (!me) return null;
+    return me.id || me.player_id || null;
+  }, [rawPlayers, user]);
+
+  const myPickSlots = useMemo(
+    () => pickSlotsForPlayer(pickOrder, myPlayerId, totalRounds),
+    [pickOrder, myPlayerId, totalRounds],
+  );
+
   // Online count
   const onlineCount = useMemo(() => {
     return rawPlayers.filter((p) => {
@@ -1096,7 +1128,16 @@ export default function LiveDraftPage() {
             </div>
             <div className={classes.myRosterList}>
               {Array.from({ length: totalRounds }).map((_, roundIdx) => {
-                const pick = myPicks[roundIdx];
+                const pickIndex = myPickSlots[roundIdx] ?? roundIdx;
+                const pickNumber = pickIndex + 1;
+                const roundNumber =
+                  pickOrder.length > 0
+                    ? Math.floor(pickIndex / numPlayers) + 1
+                    : roundIdx + 1;
+                const pick =
+                  myPicks.find(
+                    (item) => Number(item.pick_number) === pickIndex,
+                  ) ?? null;
                 const team = pick ? getTeamByKey(pick.team_key) : null;
                 const logoSrc = team ? getTeamLogo(team.key) : null;
 
@@ -1113,7 +1154,7 @@ export default function LiveDraftPage() {
                           />
                         ) : (
                           <span className={classes.emptySlotNum}>
-                            #{roundIdx + 1}
+                            #{pickNumber}
                           </span>
                         )}
                       </div>
@@ -1122,13 +1163,12 @@ export default function LiveDraftPage() {
                           {team ? `${team.city} ${team.name}` : 'Empty Slot'}
                         </span>
                         <span className={classes.myRosterPickInfo}>
-                          Round {roundIdx + 1}
-                          {pick && ` • Pick #${Number(pick.pick_number) + 1}`}
+                          Round {roundNumber}
                         </span>
                       </div>
                     </div>
                     <span className={classes.myRosterRoundLabel}>
-                      Round {roundIdx + 1}
+                      Pick #{pickNumber}
                     </span>
                   </div>
                 );

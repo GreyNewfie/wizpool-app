@@ -473,8 +473,8 @@
 }
 
 .myRosterTeamLogo {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.06);
   display: flex;
@@ -491,9 +491,11 @@
 }
 
 .emptySlotNum {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   color: #4b5563;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .myRosterTeamMeta {
@@ -520,6 +522,8 @@
   padding: 2px 8px;
   background: rgba(103, 104, 169, 0.1);
   border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ===== Middle Column: Available Teams ===== */
