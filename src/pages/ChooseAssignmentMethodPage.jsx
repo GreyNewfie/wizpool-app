@@ -1,13 +1,37 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import BackHeaderButton from '../components/BackHeaderButton';
 import classes from './ChooseAssignmentMethodPage.module.css';
 import { useSelector, useDispatch } from 'react-redux';
 import { setDraftOrder } from '../state/draftSlice';
 
+const ASSIGNMENT_METHODS = [
+  {
+    id: 'manual',
+    label: 'Manually Assign',
+    description:
+      'You choose every team for each player yourself. There is no draft order or timer. Assign the rosters directly, then create the pool.',
+  },
+  {
+    id: 'live',
+    label: 'Live Draft',
+    description:
+      'Invite the other managers and draft together in real time. You set the timer, teams per player, and pick order, then everyone joins the lobby and picks when they are on the clock.',
+  },
+  {
+    id: 'draft',
+    label: 'Local Draft',
+    description:
+      'Run the draft on this device and make every pick yourself. It uses the 10-player weighted order. You can randomize that order or keep the order you entered the players. Available only for pools with 10 players.',
+  },
+];
+
 export default function ChooseAssignmentMethodPage() {
   const [selectedMethod, setSelectedMethod] = useState('');
   const [orderModalOpen, setOrderModalOpen] = useState(false);
+  const [infoMethod, setInfoMethod] = useState(null);
+  const infoCloseTimer = useRef(null);
   const pool = useSelector((state) => state.pool);
   const draftOrder = useSelector((state) => state.draft.draftOrder || 'random');
   const hasTenPlayers = (pool?.players?.length ?? 0) === 10;
@@ -22,6 +46,8 @@ export default function ChooseAssignmentMethodPage() {
       if (hasTenPlayers) {
         setOrderModalOpen(true);
       }
+    } else if (method === 'live') {
+      navigate('/live-draft-settings');
     }
   };
 
@@ -32,15 +58,36 @@ export default function ChooseAssignmentMethodPage() {
 
   const handleCloseModal = () => setOrderModalOpen(false);
 
+  const openInfo = (methodId) => {
+    if (infoCloseTimer.current) {
+      clearTimeout(infoCloseTimer.current);
+      infoCloseTimer.current = null;
+    }
+    setInfoMethod(methodId);
+  };
+
+  const scheduleInfoClose = () => {
+    if (infoCloseTimer.current) clearTimeout(infoCloseTimer.current);
+    infoCloseTimer.current = setTimeout(() => setInfoMethod(null), 120);
+  };
+
   // Close modal on Escape
   useEffect(() => {
-    if (!orderModalOpen) return;
+    if (!orderModalOpen && !infoMethod) return;
     const onKeyDown = (e) => {
-      if (e.key === 'Escape') setOrderModalOpen(false);
+      if (e.key !== 'Escape') return;
+      if (infoMethod) setInfoMethod(null);
+      else setOrderModalOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [orderModalOpen]);
+  }, [orderModalOpen, infoMethod]);
+
+  useEffect(() => {
+    return () => {
+      if (infoCloseTimer.current) clearTimeout(infoCloseTimer.current);
+    };
+  }, []);
 
   return (
     <div className={classes['assignment-method-container']}>
@@ -55,25 +102,71 @@ export default function ChooseAssignmentMethodPage() {
         </p>
 
         <div className={classes['method-selection-container']}>
-          <button
-            className={`${classes['method-btn']} ${selectedMethod === 'manual' ? classes['selected'] : ''}`}
-            onClick={() => handleMethodSelect('manual')}
-          >
-            Manually Assign
-          </button>
+          {ASSIGNMENT_METHODS.map((method) => {
+            const isDisabled = method.id === 'draft' && !hasTenPlayers;
+            const infoOpen = infoMethod === method.id;
 
-          <button
-            className={`${classes['method-btn']} ${selectedMethod === 'draft' ? classes['selected'] : ''}`}
-            onClick={() => handleMethodSelect('draft')}
-            disabled={!hasTenPlayers}
-          >
-            Draft
-          </button>
-          {!hasTenPlayers && (
-            <p className={classes['disabled-note']}>
-              Draft is only available for pools with 10 players
-            </p>
-          )}
+            return (
+              <div key={method.id} className={classes.methodOption}>
+                <button
+                  className={`${classes['method-btn']} ${selectedMethod === method.id ? classes['selected'] : ''}`}
+                  onClick={() => handleMethodSelect(method.id)}
+                  disabled={isDisabled}
+                >
+                  {method.label}
+                </button>
+                <button
+                  type="button"
+                  className={classes.infoBtn}
+                  aria-label={`About ${method.label}`}
+                  aria-expanded={infoOpen}
+                  aria-controls={`method-info-${method.id}`}
+                  onMouseEnter={() => openInfo(method.id)}
+                  onMouseLeave={scheduleInfoClose}
+                  onFocus={() => openInfo(method.id)}
+                  onBlur={scheduleInfoClose}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    openInfo(method.id);
+                  }}
+                >
+                  <InfoOutlinedIcon fontSize="inherit" />
+                </button>
+                {infoOpen && (
+                  <div
+                    id={`method-info-${method.id}`}
+                    className={classes.infoModal}
+                    role="dialog"
+                    aria-modal="false"
+                    aria-labelledby={`method-info-title-${method.id}`}
+                    onMouseEnter={() => openInfo(method.id)}
+                    onMouseLeave={scheduleInfoClose}
+                  >
+                    <button
+                      type="button"
+                      className={classes.modalClose}
+                      aria-label="Close"
+                      onClick={() => setInfoMethod(null)}
+                    >
+                      ×
+                    </button>
+                    <h3
+                      id={`method-info-title-${method.id}`}
+                      className={classes.modalTitle}
+                    >
+                      {method.label}
+                    </h3>
+                    <p className={classes.infoBody}>{method.description}</p>
+                  </div>
+                )}
+                {isDisabled && (
+                  <p className={classes['disabled-note']}>
+                    Local draft is only available for pools with 10 players
+                  </p>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
 

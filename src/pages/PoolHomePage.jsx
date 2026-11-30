@@ -9,8 +9,11 @@ import DesktopNavHeader from '../components/DesktopNavHeader';
 import useIsDesktop from '../utils/useIsDesktop';
 import LoadingOverlay from '../components/LoadingOverlay';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { useUser } from '@clerk/clerk-react';
 import { selectSortedPlayersByWins } from '../state/poolSlice';
+import { Typography, Button, Box } from '@mui/material';
+import PlayerInviteStatus from '../components/PlayerInviteStatus';
 
 const getStandingSuffix = (standing) => {
   const standingDigits = [...standing.toString()].map(Number);
@@ -94,6 +97,7 @@ const getPlayerStandings = (sortedPlayers) => {
 };
 
 export default function PoolHomePage() {
+  const navigate = useNavigate();
   const { theme } = useTheme();
   const { isLoaded: isUserLoaded } = useUser();
   const pool = useSelector((state) => state.pool);
@@ -109,6 +113,31 @@ export default function PoolHomePage() {
     sortedPlayers.every((p) => (p?.totalWins ?? 0) === 0);
   const getDisplayStanding = (playerName) =>
     everyoneZeroWins ? '' : playerStandings[playerName];
+  const hasLiveDraft = ['pre_draft', 'drafting'].includes(
+    pool.draftSession?.status,
+  );
+  const isAdmin = pool.userRole === 'admin';
+
+  const bannerClass = classNames(
+    classes['draft-banner'],
+    pool.draftSession?.status === 'drafting'
+      ? classes['draft-banner-drafting']
+      : classes['draft-banner-ready'],
+  );
+
+  const dotClass = classNames(
+    classes['status-dot'],
+    pool.draftSession?.status === 'drafting'
+      ? classes['status-dot-drafting']
+      : classes['status-dot-ready'],
+  );
+
+  const labelClass = classNames(
+    classes['status-label'],
+    pool.draftSession?.status === 'drafting'
+      ? classes['status-label-drafting']
+      : classes['status-label-ready'],
+  );
 
   if (isLoading || !isUserLoaded) {
     return <LoadingOverlay />;
@@ -119,9 +148,42 @@ export default function PoolHomePage() {
       {isDesktop && <DesktopNavHeader />}
       <div className={poolClasses}>
         <PageHeader headerText={pool.name} poolName={pool.name} />
+        {hasLiveDraft && (
+          <Box className={bannerClass}>
+            <Box className={classes['status-indicator-container']}>
+              <Box className={classes['status-label-container']}>
+                <Box className={dotClass} />
+                <Typography className={labelClass}>
+                  {pool.draftSession.status === 'drafting' ? 'Live' : 'Ready'}
+                </Typography>
+              </Box>
+              <Typography className={classes['banner-message']}>
+                {pool.draftSession.status === 'pre_draft'
+                  ? isAdmin
+                    ? 'Start draft when ready'
+                    : 'Waiting for admin to start the draft'
+                  : 'Draft is in progress'}
+              </Typography>
+            </Box>
+
+            {hasLiveDraft && (
+              <Button
+                variant="outlined"
+                onClick={() => navigate(`/lobby/${pool.id}`)}
+                className={classes['draft-action-button']}
+              >
+                {pool.draftSession?.status === 'drafting'
+                  ? 'Join Draft'
+                  : isAdmin
+                    ? 'Enter Lobby'
+                    : 'Enter Lobby'}
+              </Button>
+            )}
+          </Box>
+        )}
         <div className={classes['pool-players']}>
           <h3>Overall Standings</h3>
-          {everyoneZeroWins && (
+          {everyoneZeroWins && !hasLiveDraft && (
             <p className={classes['preseason-note']}>
               Awaiting season start — standings will appear once games begin.
             </p>
@@ -136,7 +198,20 @@ export default function PoolHomePage() {
                   playerIndex={playerIndex}
                   playerStanding={playerStanding}
                 />
-                <PlayerWinsTracker player={player} standing={playerStanding} />
+                {pool.draftSession?.status === 'pre_draft' ? (
+                  <PlayerInviteStatus
+                    status={
+                      player.inviteStatus === 'accepted'
+                        ? 'accepted'
+                        : 'pending'
+                    }
+                  />
+                ) : (
+                  <PlayerWinsTracker
+                    player={player}
+                    standing={playerStanding}
+                  />
+                )}
               </div>
             );
           })}

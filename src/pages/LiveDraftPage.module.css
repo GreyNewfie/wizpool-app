@@ -1,0 +1,1273 @@
+/* ===== Container ===== */
+.draftContainer {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #0f1020;
+  color: #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+
+/* ===== Top Header ===== */
+.topHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: #161728;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 24px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.lobbyBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  color: #9ca3af;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lobbyBtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #e5e7eb;
+}
+
+.headerDivider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.poolInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.poolName {
+  font-size: 15px;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.leagueBadge {
+  padding: 0px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8b8cd4;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.commissionerChip {
+  padding: 2px 8px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.25);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #f59e0b;
+}
+
+.headerCenter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  max-width: 400px;
+}
+
+.topHeaderPlayer {
+  flex-wrap: wrap;
+}
+
+.topHeaderPlayer .headerCenter {
+  order: 3;
+  flex: 1 0 100%;
+  width: 100%;
+  max-width: none;
+}
+
+.roundInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.roundDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.roundText {
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.progressBar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, #6768a9, #8b8cd4);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.progressText {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.connectionInfo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.connectedCount {
+  font-weight: 600;
+  color: #10b981;
+}
+
+.connectedLabel {
+  color: #6b7280;
+}
+
+/* ===== Main 3-Column Grid ===== */
+.mainGrid {
+  display: grid;
+  grid-template-columns: 340px 1fr 380px;
+  gap: 16px;
+  padding: 16px 24px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ===== Left Column ===== */
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Active Picker Card */
+.activePickerCard {
+  background: #161728;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.activePickerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.activePickerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.activePickerNameRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.activePickerLabel {
+  font-size: 13px;
+  font-weight: 800;
+  color: #c4b5fd;
+  text-transform: uppercase;
+  letter-spacing: 1.1px;
+}
+
+.activePickerLabelMine {
+  color: #34d399;
+}
+
+.activePickerName {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+  min-width: 0;
+}
+
+.activePickNumber {
+  font-size: 22px;
+  font-weight: 800;
+  color: #d1d5db;
+  line-height: 1.15;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.timerSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 8px;
+}
+
+.timerLabel {
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.timerLabelPaused {
+  font-size: 16px;
+  font-weight: 800;
+  color: #fbbf24;
+  letter-spacing: 1.6px;
+}
+
+.timerDisplay {
+  font-size: 38px;
+  font-weight: 800;
+  color: #e5e7eb;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
+}
+
+.timerUrgent {
+  color: #f59e0b;
+  animation: pulse 1s ease-in-out infinite;
+}
+
+.timerExpired {
+  color: #ef4444;
+}
+
+.pauseResumeLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f59e0b;
+}
+
+.pauseBtn {
+  width: 100%;
+  padding: 12px 16px;
+  background: #374151;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pauseBtn:disabled {
+  background: rgba(255, 255, 255, 0.06);
+  color: #4b5563;
+  cursor: not-allowed;
+}
+
+.selectedTeamPreview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 8px;
+}
+
+.selectedTeamLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #10b981;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.selectedTeamInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.selectedTeamLogo {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #9ca3af;
+  flex-shrink: 0;
+}
+
+.selectedTeamName {
+  font-size: 14px;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.lockInBtn {
+  width: 100%;
+  padding: 12px 16px;
+  background: #10b981;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.lockInBtn:hover:not(.lockInBtnDisabled) {
+  background: #059669;
+}
+
+.lockInBtnDisabled {
+  background: rgba(255, 255, 255, 0.06);
+  color: #4b5563;
+  cursor: not-allowed;
+}
+
+/* My Roster Card */
+.myRosterCard {
+  background: #161728;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.myRosterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.myRosterTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.myRosterCount {
+  font-size: 12px;
+  color: #6b7280;
+  padding: 2px 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 4px;
+}
+
+.myRosterList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.myRosterList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.myRosterList::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.myRosterItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.myRosterTeamInfo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.myRosterTeamLogo {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.teamLogoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.emptySlotNum {
+  font-size: 10px;
+  font-weight: 700;
+  color: #4b5563;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.myRosterTeamMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.myRosterTeamName {
+  font-size: 13px;
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+.myRosterPickInfo {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.myRosterRoundLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6768a9;
+  padding: 2px 8px;
+  background: rgba(103, 104, 169, 0.1);
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ===== Middle Column: Available Teams ===== */
+.middleColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.teamsHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  background: #161728;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  color: #e5e7eb;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 12px center;
+}
+
+.searchInput:focus {
+  border-color: rgba(139, 140, 212, 0.4);
+}
+
+.searchInput::placeholder {
+  color: #4b5563;
+}
+
+.filterTabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.filterTab {
+  padding: 8px 12px 10px;
+  margin-bottom: -1px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.filterTab:hover {
+  color: #e5e7eb;
+  background: transparent;
+}
+
+.filterTabActive {
+  color: #f3f4f6;
+  border-bottom-color: #8b8cd4;
+  font-weight: 600;
+}
+
+.teamsList {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.teamsList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.teamsList::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.teamsEmpty {
+  padding: 40px;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.conferenceGroup {
+  margin-bottom: 16px;
+}
+
+.divisionGroup {
+  margin-bottom: 12px;
+}
+
+.divisionTitle {
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 8px 0;
+  padding-left: 4px;
+}
+
+.divisionTeams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+
+.teamCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #161728;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-align: left;
+  width: 100%;
+}
+
+.teamCard:hover:not(.teamCardDisabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.teamCardSelected {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.teamCardDisabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.teamCardLogo {
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.teamCardInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.teamCardName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e5e7eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.teamCardMeta {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.teamCardCheck {
+  color: #10b981;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ===== Right Column: Draft Board ===== */
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.boardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.boardTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.boardSubtitle {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.boardTable {
+  flex: 1;
+  overflow-y: auto;
+  background: #161728;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+}
+
+.boardTable::-webkit-scrollbar {
+  width: 6px;
+}
+
+.boardTable::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.boardTableHeader {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  position: sticky;
+  top: 0;
+  background: #161728;
+  z-index: 1;
+}
+
+.boardColManager {
+  flex: 0 0 132px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.boardColRound {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.boardTableBody {
+  display: flex;
+  flex-direction: column;
+}
+
+.boardRow {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  transition: background 0.15s ease;
+}
+
+.boardRowCurrent {
+  background: rgba(16, 185, 129, 0.06);
+}
+
+.boardCellManager {
+  flex: 0 0 132px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.boardPosition {
+  flex: 0 0 16px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9ca3af;
+  text-align: center;
+}
+
+.boardManagerName {
+  font-size: 13px;
+  font-weight: 500;
+  color: #e5e7eb;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boardYouTag {
+  font-size: 9px;
+  font-weight: 700;
+  color: #8b8cd4;
+}
+
+.boardCellRound {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.boardTeamBadge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #d1d5db;
+  white-space: nowrap;
+}
+
+.boardPickingText {
+  font-size: 10px;
+  font-weight: 700;
+  color: #10b981;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  animation: pickingPulse 2s ease-in-out infinite;
+}
+
+@keyframes pickingPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.boardEmptySlot {
+  color: #374151;
+  font-size: 14px;
+}
+
+/* ===== Mobile Tab Bar ===== */
+.mobileTabBar {
+  display: none;
+}
+
+/* ===== Responsive: Tablet ===== */
+@media (max-width: 1200px) {
+  .mainGrid {
+    grid-template-columns: 300px 1fr 340px;
+    gap: 12px;
+    padding: 12px 16px;
+  }
+}
+
+/* ===== Responsive: Mobile ===== */
+@media (max-width: 768px) {
+  .draftContainer {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .topHeader {
+    padding: 10px 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .headerCenter {
+    order: 3;
+    width: 100%;
+    max-width: none;
+  }
+
+  .headerRight {
+    display: none;
+  }
+
+  .mainGrid {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    gap: 12px;
+    overflow: visible;
+  }
+
+  .leftColumn,
+  .middleColumn,
+  .rightColumn {
+    overflow: visible;
+  }
+
+  /* Mobile: hide middle and right columns unless their tab is active */
+  .middleColumn,
+  .rightColumn {
+    display: none;
+  }
+
+  .middleColumn[data-active='true'],
+  .rightColumn[data-active='true'] {
+    display: flex;
+  }
+
+  /* Hide my roster card on mobile unless roster tab is active */
+  .myRosterCard {
+    display: none;
+  }
+
+  .leftColumn[data-active='true'] .myRosterCard {
+    display: flex;
+  }
+
+  .mobileTabBar {
+    display: flex;
+    position: sticky;
+    bottom: 0;
+    background: #161728;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 8px;
+    gap: 4px;
+    z-index: 10;
+  }
+
+  .mobileTab {
+    flex: 1;
+    padding: 10px 8px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    color: #9ca3af;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-align: center;
+  }
+
+  .mobileTabActive {
+    background: rgba(139, 140, 212, 0.15);
+    border-color: rgba(139, 140, 212, 0.3);
+    color: #8b8cd4;
+  }
+
+  .divisionTeams {
+    grid-template-columns: 1fr;
+  }
+
+  .teamsList {
+    max-height: 50vh;
+  }
+
+  .boardTable {
+    max-height: 50vh;
+  }
+}
+
+.startCountdownOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 9, 18, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.startCountdownCard {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 28px;
+  background: #1a1b2e;
+  border: 1px solid rgba(139, 140, 212, 0.35);
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.startCountdownLabel {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8b8cd4;
+}
+
+.startCountdownTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+  color: #f3f4f6;
+}
+
+.startCountdownTime {
+  font-size: 64px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #f9fafb;
+}
+
+.pickResultOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(8, 9, 18, 0.82);
+  backdrop-filter: blur(6px);
+  animation: pickResultOverlayIn 220ms ease-out;
+}
+
+.pickResultCard {
+  position: relative;
+  overflow: hidden;
+  width: min(480px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 36px 40px 28px;
+  background: #18191c;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 3px 0 #8b8cd4,
+    0 28px 70px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  animation: pickResultCardIn 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pickResultCard::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: pickResultShimmer 1.15s linear 920ms 1 forwards;
+}
+
+@keyframes pickResultOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pickResultCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pickResultShimmer {
+  from {
+    left: -100%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pickResultOverlay,
+  .pickResultCard,
+  .pickResultCard::after,
+  .boardPickingText {
+    animation: none;
+  }
+}
+
+.pickResultPick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pickResultLabel {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: #c6a24a;
+}
+
+.pickResultNumber {
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.pickResultLogo {
+  width: 168px;
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pickResultLogoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pickResultTeam {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.pickResultTeamName {
+  margin: 0;
+  max-width: 100%;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 40px;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.pickResultDivision {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 20px;
+  color: #9a9aa2;
+}
+
+.pickResultFooter {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.pickResultRule {
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.pickResultSelector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pickResultSelectedBy {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 16px;
+  text-transform: uppercase;
+  color: #9a9aa2;
+}
+
+.pickResultSelectorDivider {
+  width: 1px;
+  height: 14px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pickResultPlayer {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  color: #ffffff;
+}
+
+.pickResultYou {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 7px;
+  border-radius: 4px;
+  background: #6768a9;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 13px;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .pickResultCard {
+    gap: 20px;
+    padding: 32px 24px 24px;
+  }
+
+  .pickResultLogo {
+    width: 120px;
+    height: 120px;
+  }
+
+  .pickResultNumber {
+    font-size: 44px;
+  }
+
+  .pickResultTeamName {
+    font-size: 28px;
+    line-height: 32px;
+  }
+}
