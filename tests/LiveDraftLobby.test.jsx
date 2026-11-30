@@ -303,4 +303,75 @@ describe('LiveDraftLobby Component', () => {
       );
     });
   });
+
+  it('renders the weighted pick preview for a 10-player draft', async () => {
+    const { getDraftByPool } = await import('../src/services/draftService');
+    const players = Array.from({ length: 10 }, (_, index) => ({
+      id: `p-${index + 1}`,
+      name: `Seat${index + 1}`,
+      userId: `user-${index + 1}`,
+    }));
+
+    getDraftByPool.mockResolvedValue({
+      id: 'session-123',
+      pool_id: 'pool-1',
+      status: 'pre_draft',
+      settings: {
+        timePerPick: 60,
+        teamsPerPlayer: 3,
+        pickSequence: 'weighted',
+        playerOrder: players.map((player) => player.id),
+      },
+    });
+
+    const weightedStore = configureStore({
+      reducer: {
+        pool: poolReducer,
+        draft: draftReducer,
+      },
+      preloadedState: {
+        pool: {
+          ...mockPoolData,
+          players,
+        },
+        draft: {
+          sessionId: 'session-123',
+          settings: { timePerPick: 60, teamsPerPlayer: 3 },
+        },
+      },
+    });
+
+    try {
+      render(
+        <Provider store={weightedStore}>
+          <MemoryRouter initialEntries={['/lobby/pool-1']}>
+            <Routes>
+              <Route path="/lobby/:poolId" element={<LiveDraftLobby />} />
+            </Routes>
+          </MemoryRouter>
+        </Provider>,
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText('1: Seat1')).toBeInTheDocument();
+      });
+      expect(screen.getByText('2: Seat2')).toBeInTheDocument();
+      expect(screen.getByText('10: Seat10')).toBeInTheDocument();
+      expect(screen.getByText('12: Seat10')).toBeInTheDocument();
+      expect(screen.getByText('20: Seat1')).toBeInTheDocument();
+      expect(screen.getByText('26: Seat1')).toBeInTheDocument();
+    } finally {
+      getDraftByPool.mockResolvedValue({
+        id: 'session-123',
+        pool_id: 'pool-1',
+        status: 'pre_draft',
+        pick_sequence: 'snake',
+        settings: {
+          timePerPick: 60,
+          teamsPerPlayer: 3,
+          playerOrder: ['p-1', 'p-2', 'p-3'],
+        },
+      });
+    }
+  });
 });
