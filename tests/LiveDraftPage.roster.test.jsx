@@ -1,7 +1,7 @@
 import React from 'react';
 import '@testing-library/jest-dom/vitest';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup, waitFor } from '@testing-library/react';
+import { render, screen, cleanup, waitFor, act } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
@@ -193,6 +193,20 @@ describe('LiveDraftPage roster pick numbers', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('loads league teams once after the roster has data', async () => {
+    draftMocks.getAllTeams.mockClear();
+    renderDraft('snake');
+
+    expect(await screen.findByText('Cincinnati Bengals')).toBeInTheDocument();
+
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(draftMocks.getAllTeams).toHaveBeenCalledTimes(1);
+    expect(draftMocks.getAllTeams).toHaveBeenCalledWith('nfl');
   });
 
   it('shows snake picks 1, 20, and 21 for the first manager', async () => {

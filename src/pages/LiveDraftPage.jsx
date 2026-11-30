@@ -179,16 +179,26 @@ export default function LiveDraftPage() {
     if (!pool.league) return;
     if (fetchedLeagueRef.current === pool.league && allTeams.length > 0) return;
 
+    const league = pool.league;
+    let cancelled = false;
+
     const loadTeams = async () => {
       try {
-        const teams = await getAllTeams(pool.league);
-        if (teams) setAllTeams(teams);
+        const teams = await getAllTeams(league);
+        if (cancelled || !teams) return;
+        setAllTeams(teams);
+        fetchedLeagueRef.current = league;
       } catch (err) {
-        console.error('LiveDraftPage: Failed to load teams:', err);
+        if (!cancelled) {
+          console.error('LiveDraftPage: Failed to load teams:', err);
+        }
       }
     };
 
     loadTeams();
+    return () => {
+      cancelled = true;
+    };
   }, [pool.league, allTeams.length, getAllTeams]);
 
   // --- REAL-TIME SUBSCRIPTIONS ---
