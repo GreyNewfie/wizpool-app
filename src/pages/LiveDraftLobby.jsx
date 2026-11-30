@@ -517,12 +517,12 @@ export default function LiveDraftLobby() {
 
     if (pickSequence === 'weighted' && numPlayers === 10) {
       const slots = new Array(30);
-      console.log('Ordered Players:', orderedPlayers);
       orderedPlayers.forEach((player, index) => {
-        WEIGHTED_PICKS_BY_POSITION[index - 1].forEach((pickNum) => {
-          slots[pickNum - 1] = player
-        })
-      })
+        const position = index + 1;
+        WEIGHTED_PICKS_BY_POSITION[position].forEach((pickNum) => {
+          slots[pickNum - 1] = player;
+        });
+      });
       flat.push(...slots)
     } else if (pickSequence === 'snake') {
       for (let round = 0; round < rounds; round++) {
