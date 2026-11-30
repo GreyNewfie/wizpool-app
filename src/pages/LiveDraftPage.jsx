@@ -853,18 +853,6 @@ export default function LiveDraftPage() {
     return `${baseUrl}${pool.league}-logos/${teamKey.toLowerCase()}-logo.png`;
   };
 
-  // Team badge background color (subtle tint based on team key hash)
-  const getTeamBgColor = useCallback((teamKey) => {
-    if (!teamKey) return 'rgba(255,255,255,0.05)';
-    return 'rgba(255,255,255,0.06)';
-  }, []);
-
-  // Team badge text color
-  const getTeamTextColor = useCallback((teamKey) => {
-    if (!teamKey) return '#6B7280';
-    return '#D1D5DB';
-  }, []);
-
   // Find team object by key
   const getTeamByKey = useCallback(
     (key) => allTeams.find((t) => t.key === key),
@@ -1296,7 +1284,6 @@ export default function LiveDraftPage() {
                     key={row.player.id || row.player.player_id}
                     className={classNames(classes.boardRow, {
                       [classes.boardRowCurrent]: row.isCurrentPicker,
-                      [classes.boardRowMe]: row.isCurrentUser,
                     })}
                   >
                     <div className={classes.boardCellManager}>
@@ -1306,9 +1293,6 @@ export default function LiveDraftPage() {
                       {row.isCurrentUser && (
                         <span className={classes.boardYouTag}>YOU</span>
                       )}
-                      {row.isCurrentPicker && (
-                        <span className={classes.boardNowTag}>NOW</span>
-                      )}
                     </div>
                     {row.rounds.map((roundPick, roundIdx) => {
                       const team = roundPick
@@ -1316,23 +1300,9 @@ export default function LiveDraftPage() {
                         : null;
 
                       return (
-                        <div
-                          key={roundIdx}
-                          className={classNames(classes.boardCellRound, {
-                            [classes.boardCellPicking]:
-                              row.isCurrentPicker &&
-                              roundIdx ===
-                                Math.floor(currentPickIndex / numPlayers),
-                          })}
-                        >
+                        <div key={roundIdx} className={classes.boardCellRound}>
                           {team ? (
-                            <span
-                              className={classes.boardTeamBadge}
-                              style={{
-                                backgroundColor: getTeamBgColor(team.key),
-                                color: getTeamTextColor(team.key),
-                              }}
-                            >
+                            <span className={classes.boardTeamBadge}>
                               {team.key}
                             </span>
                           ) : row.isCurrentPicker &&
