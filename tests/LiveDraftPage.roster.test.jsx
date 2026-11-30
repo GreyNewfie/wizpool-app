@@ -9,10 +9,27 @@ import LiveDraftPage from '../src/pages/LiveDraftPage';
 import poolReducer from '../src/state/poolSlice';
 import draftReducer from '../src/state/draftSlice';
 
+function buildPlayers() {
+  return Array.from({ length: 10 }, (_, index) => ({
+    id: `p-${index + 1}`,
+    name: `Player ${index + 1}`,
+    userId: `user-${index + 1}`,
+    teamName: '',
+    teams: [],
+  }));
+}
+
 const draftMocks = vi.hoisted(() => ({
   getDraftByPool: vi.fn(),
   getDraftPicks: vi.fn(),
   getToken: vi.fn().mockResolvedValue('test-token'),
+  players: Array.from({ length: 10 }, (_, index) => ({
+    id: `p-${index + 1}`,
+    name: `Player ${index + 1}`,
+    userId: `user-${index + 1}`,
+    teamName: '',
+    teams: [],
+  })),
   getAllTeams: vi.fn().mockResolvedValue([
     {
       key: 'CIN',
@@ -61,13 +78,7 @@ vi.mock('../src/services/poolService', () => ({
     league: 'nfl',
     userId: 'user-1',
     userRole: 'member',
-    players: Array.from({ length: 10 }, (_, index) => ({
-      id: `p-${index + 1}`,
-      name: `Player ${index + 1}`,
-      userId: `user-${index + 1}`,
-      teamName: '',
-      teams: [],
-    })),
+    players: draftMocks.players,
   })),
   createPool: vi.fn(),
   updatePool: vi.fn(),
@@ -148,13 +159,7 @@ function renderDraft(sequence) {
         league: 'nfl',
         userId: 'user-1',
         userRole: 'member',
-        players: Array.from({ length: 10 }, (_, index) => ({
-          id: `p-${index + 1}`,
-          name: `Player ${index + 1}`,
-          userId: `user-${index + 1}`,
-          teamName: '',
-          teams: [],
-        })),
+        players: draftMocks.players,
       },
       draft: {
         sessionId: null,
@@ -183,6 +188,7 @@ describe('LiveDraftPage roster pick numbers', () => {
   beforeEach(() => {
     draftMocks.getDraftByPool.mockReset();
     draftMocks.getDraftPicks.mockReset();
+    draftMocks.players = buildPlayers();
   });
 
   afterEach(() => {
@@ -223,5 +229,41 @@ describe('LiveDraftPage roster pick numbers', () => {
     expect(screen.getByText('#20')).toBeInTheDocument();
     expect(screen.getByText('#26')).toBeInTheDocument();
     expect(screen.queryByText('Pick #21')).not.toBeInTheDocument();
+  });
+
+  it('lists managers in assigned draft slots when pool order differs', async () => {
+    draftMocks.players = buildPlayers().reverse();
+    renderDraft('weighted');
+
+    await waitFor(() => {
+      const board = screen.getByText('Live Draft Board').parentElement
+        .parentElement;
+      const names = [...board.querySelectorAll('span')].map(
+        (node) => node.textContent,
+      );
+      expect(names).toEqual(
+        expect.arrayContaining([
+          '1',
+          'Player 1',
+          '3',
+          'Player 3',
+          '10',
+          'Player 10',
+        ]),
+      );
+      const playerNames = names.filter((name) => name.startsWith('Player '));
+      expect(playerNames).toEqual([
+        'Player 1',
+        'Player 2',
+        'Player 3',
+        'Player 4',
+        'Player 5',
+        'Player 6',
+        'Player 7',
+        'Player 8',
+        'Player 9',
+        'Player 10',
+      ]);
+    });
   });
 });

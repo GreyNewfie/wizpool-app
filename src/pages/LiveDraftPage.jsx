@@ -758,9 +758,19 @@ export default function LiveDraftPage() {
   const progressPercent =
     totalPicks > 0 ? Math.round((picks.length / totalPicks) * 100) : 0;
 
+  // Assigned draft slots are the first round of pick_order. Later picks snake,
+  // repeat, or jump, so the board stays in this order for the whole draft.
+  const draftPositionByPlayerId = useMemo(() => {
+    const positions = new Map();
+    pickOrder.slice(0, numPlayers).forEach((id, index) => {
+      if (id != null) positions.set(String(id), index);
+    });
+    return positions;
+  }, [pickOrder, numPlayers]);
+
   // Draft board data: for each player, their picks by round
   const draftBoardData = useMemo(() => {
-    return rawPlayers.map((player) => {
+    const rows = rawPlayers.map((player, index) => {
       const pid = player.id || player.player_id;
       const playerPicks = picks.filter((p) => p.player_id === pid);
       const rounds = [];
@@ -773,14 +783,35 @@ export default function LiveDraftPage() {
         rounds.push(roundPick || null);
       }
       const pUserId = player.userId || player.user_id || player.clerkId;
+      const positionIndex =
+        pid == null ? undefined : draftPositionByPlayerId.get(String(pid));
       return {
         player,
         rounds,
+        position: positionIndex == null ? null : positionIndex + 1,
         isCurrentUser: pUserId === user?.id,
         isCurrentPicker: pid === currentPlayerId,
+        sortIndex:
+          positionIndex == null ? Number.MAX_SAFE_INTEGER : positionIndex,
+        fallbackIndex: index,
       };
     });
-  }, [rawPlayers, picks, totalRounds, numPlayers, user, currentPlayerId]);
+
+    rows.sort((a, b) => {
+      if (a.sortIndex !== b.sortIndex) return a.sortIndex - b.sortIndex;
+      return a.fallbackIndex - b.fallbackIndex;
+    });
+
+    return rows;
+  }, [
+    rawPlayers,
+    picks,
+    totalRounds,
+    numPlayers,
+    user,
+    currentPlayerId,
+    draftPositionByPlayerId,
+  ]);
 
   // --- ACTIONS ---
 
@@ -1331,6 +1362,11 @@ export default function LiveDraftPage() {
                     })}
                   >
                     <div className={classes.boardCellManager}>
+                      {row.position != null && (
+                        <span className={classes.boardPosition}>
+                          {row.position}
+                        </span>
+                      )}
                       <span className={classes.boardManagerName}>
                         {row.player.name}
                       </span>
