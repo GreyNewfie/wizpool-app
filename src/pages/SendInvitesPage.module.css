@@ -7,7 +7,7 @@
 
 .send-invites-content {
   width: clamp(320px, 100%, 480px);
-  padding: 1.16rem 0.75rem 0;
+  padding: 1.16rem 0.75rem 2rem;
   display: flex;
   flex-direction: column;
   gap: 2rem;
