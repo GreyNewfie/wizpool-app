@@ -795,7 +795,12 @@ export default function LiveDraftLobby() {
                   </div>
 
                   {/* Pick Sequence */}
-                  <div className={classes.settingItem}>
+                  <div
+                    className={classNames(
+                      classes.settingItem,
+                      classes.settingItemSequence,
+                    )}
+                  >
                     <span className={classes.settingLabel}>Pick sequence</span>
                     {isAdmin ? (
                       <div className={classes.segmentedControl}>

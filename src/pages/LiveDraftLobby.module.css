@@ -222,6 +222,7 @@
   }
 
   .configColumn {
+    flex: none;
     width: 100%;
   }
 }
@@ -230,15 +231,18 @@
 .leftColumn {
   display: flex;
   flex-direction: column;
-  width: 480px;
-  flex-shrink: 0;
+  flex: 1 1 480px;
+  max-width: 480px;
+  min-width: 0;
   gap: 14px;
   box-sizing: border-box;
 }
 
 @media (max-width: 1024px) {
   .leftColumn {
+    flex: none;
     width: 100%;
+    max-width: none;
   }
 }
 
@@ -247,6 +251,8 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   width: 100%;
   min-height: 28px;
 }
@@ -324,6 +330,8 @@
   flex-direction: row;
   align-items: center;
   gap: 12px;
+  flex: 1;
+  min-width: 0;
 }
 
 .dragHandle {
@@ -352,12 +360,17 @@
   flex-direction: row;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
 
 .playerName {
   font-size: 13px;
   font-weight: 500;
   color: #ffffff;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .youTag {
@@ -380,6 +393,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
+  flex-shrink: 0;
   gap: 6px;
   font-size: 12px;
   color: #9ca3af;
@@ -403,7 +417,7 @@
 .configColumn {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 1 520px;
   min-width: 0;
   gap: 14px;
   box-sizing: border-box;
@@ -460,7 +474,7 @@
 /* Settings Controls */
 .settingsGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(max-content, 1fr) minmax(0, 1fr);
   gap: 16px;
   width: 100%;
   box-sizing: border-box;
@@ -480,6 +494,10 @@
   min-width: 0;
   gap: 6px;
   box-sizing: border-box;
+}
+
+.settingItemSequence {
+  min-width: max-content;
 }
 
 .settingLabel {
@@ -520,11 +538,12 @@
   height: 38px;
   box-sizing: border-box;
   width: 100%;
+  min-width: max-content;
 }
 
 .segmentBtn {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 0 auto;
+  min-width: max-content;
   text-align: center;
   padding: 6px 8px;
   border-radius: 4px;

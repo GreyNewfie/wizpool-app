@@ -1407,7 +1407,8 @@ export default function LiveDraftPage() {
 
       {isPickReveal && revealedPick && (
         <div
-          className={classes.startCountdownOverlay}
+          key={revealedPick.pick_number}
+          className={classes.pickResultOverlay}
           role="dialog"
           aria-modal="true"
           aria-labelledby="pick-result-title"
