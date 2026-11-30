@@ -28,6 +28,18 @@ import useApiData from '../utils/useApiData';
 import LoadingOverlay from '../components/LoadingOverlay';
 import classes from './LiveDraftPage.module.css';
 
+function isRevealActive(session, now = Date.now()) {
+  const revealUntil = session?.settings?.revealUntil;
+  if (!revealUntil) return false;
+  const revealUntilMs = new Date(revealUntil).getTime();
+  return !Number.isNaN(revealUntilMs) && now < revealUntilMs;
+}
+
+function teamGroupLabel(team) {
+  if (!team) return '';
+  return [team.conference, team.division].filter(Boolean).join(' ');
+}
+
 export default function LiveDraftPage() {
   const { poolId } = useParams();
   const navigate = useNavigate();
@@ -117,7 +129,7 @@ export default function LiveDraftPage() {
           return;
         }
 
-        if (session.status === 'completed') {
+        if (session.status === 'completed' && !isRevealActive(session)) {
           navigate('/pool-home');
           return;
         }
@@ -191,10 +203,6 @@ export default function LiveDraftPage() {
         dispatch(
           setCurrentPickIndex(payload.session.current_pick_index || 0),
         );
-
-        if (payload.session.status === 'completed') {
-          navigate('/pool-home');
-        }
       })
       // Broadcast: pick made
       .on('broadcast', { event: 'pick_made' }, ({ payload }) => {
@@ -213,9 +221,6 @@ export default function LiveDraftPage() {
           dispatch(
             setCurrentPickIndex(payload.session.current_pick_index || 0),
           );
-          if (payload.session.status === 'completed') {
-            navigate('/pool-home');
-          }
         }
       })
       // Postgres changes: draft_sessions updates
@@ -233,10 +238,6 @@ export default function LiveDraftPage() {
 
           setDraftSession(updated);
           dispatch(setCurrentPickIndex(updated.current_pick_index || 0));
-
-          if (updated.status === 'completed') {
-            navigate('/pool-home');
-          }
         },
       )
       // Postgres changes: draft_picks inserts
@@ -284,7 +285,6 @@ export default function LiveDraftPage() {
     user?.firstName,
     draftSession?.id,
     dispatch,
-    navigate,
   ]);
 
   // --- TIMER LOGIC ---
@@ -303,6 +303,11 @@ export default function LiveDraftPage() {
     return Math.max(0, Math.ceil(remainingMs / 1000));
   })();
   const isStartCountdown = startCountdown > 0;
+  const revealUntil = draftSession?.settings?.revealUntil ?? null;
+  const isPickReveal = (() => {
+    void countdownTick;
+    return isRevealActive(draftSession);
+  })();
 
   const triggerAutoPick = useCallback(async () => {
     if (!draftSession?.id || !expiresAtTimestamp) return;
@@ -331,9 +336,6 @@ export default function LiveDraftPage() {
       if (session) {
         setDraftSession(session);
         dispatch(setCurrentPickIndex(session.current_pick_index || 0));
-        if (session.status === 'completed') {
-          navigate('/pool-home');
-        }
       }
       if (pick) {
         setPicks((prev) => {
@@ -409,7 +411,7 @@ export default function LiveDraftPage() {
     } finally {
       lock.inFlight = false;
     }
-  }, [draftSession?.id, expiresAtTimestamp, getToken, dispatch, navigate]);
+  }, [draftSession?.id, expiresAtTimestamp, getToken, dispatch]);
 
   const triggerAutoResume = useCallback(async () => {
     if (!draftSession?.id || !pauseExpiresAt) return;
@@ -472,6 +474,11 @@ export default function LiveDraftPage() {
 
     setPauseTimeRemaining(0);
 
+    if (isPickReveal) {
+      setTimeRemaining(draftSession?.settings?.timePerPick || 60);
+      return;
+    }
+
     if (!expiresAtTimestamp || draftSession?.status !== 'drafting') {
       setTimeRemaining(0);
       return;
@@ -514,6 +521,7 @@ export default function LiveDraftPage() {
   expiresAtTimestamp,
   startsAt,
   draftSession?.settings?.timePerPick,
+  isPickReveal,
   isAdmin,
   triggerAutoPick,
   triggerAutoResume,
@@ -532,6 +540,25 @@ export default function LiveDraftPage() {
 
     return () => clearInterval(intervalId);
   }, [startsAt, draftSession?.status]);
+
+  useEffect(() => {
+    if (!revealUntil) return;
+
+    const revealUntilMs = new Date(revealUntil).getTime();
+    if (Number.isNaN(revealUntilMs) || Date.now() >= revealUntilMs) return;
+
+    const intervalId = setInterval(() => {
+      setCountdownTick((tick) => tick + 1);
+      if (Date.now() >= revealUntilMs) clearInterval(intervalId);
+    }, 250);
+
+    return () => clearInterval(intervalId);
+  }, [revealUntil]);
+
+  useEffect(() => {
+    if (loading || draftSession?.status !== 'completed' || isPickReveal) return;
+    navigate('/pool-home');
+  }, [loading, draftSession?.status, isPickReveal, navigate]);
 
   // --- DERIVED DATA ---
 
@@ -726,7 +753,7 @@ export default function LiveDraftPage() {
   // --- ACTIONS ---
 
   const handleSelectTeam = (team) => {
-    if (!isMyTurn || isSubmitting || isPaused || isStartCountdown) return;
+    if (!isMyTurn || isSubmitting || isPaused || isStartCountdown || isPickReveal) return;
     setSelectedTeam(team);
   };
 
@@ -737,7 +764,8 @@ export default function LiveDraftPage() {
       !draftSession?.id ||
       isSubmitting ||
       isPaused ||
-      isStartCountdown
+      isStartCountdown ||
+      isPickReveal
     )
       return;
 
@@ -786,7 +814,7 @@ export default function LiveDraftPage() {
   };
 
   const handleTogglePause = async () => {
-    if (!draftSession?.id || isPauseSubmitting || isStartCountdown) return;
+    if (!draftSession?.id || isPauseSubmitting || isStartCountdown || isPickReveal) return;
     setIsPauseSubmitting(true);
     try {
       const token = await getToken();
@@ -857,6 +885,28 @@ export default function LiveDraftPage() {
     });
     return counts;
   }, [availableTeams]);
+
+  const revealedPick = isPickReveal
+    ? picks.find((pick) => Number(pick.pick_number) === currentPickIndex - 1)
+    : null;
+  const revealedPlayer = revealedPick
+    ? playerMap.get(revealedPick.player_id)
+    : null;
+  const revealedTeam = revealedPick
+    ? getTeamByKey(revealedPick.team_key)
+    : null;
+  const revealedPlayerUserId =
+    revealedPlayer?.userId ||
+    revealedPlayer?.user_id ||
+    revealedPlayer?.clerkId;
+  const revealedIsYou = Boolean(user && revealedPlayerUserId === user.id);
+  const revealedPickNumber = revealedPick
+    ? Number(revealedPick.pick_number) + 1
+    : null;
+  const revealedTeamName = revealedTeam
+    ? `${revealedTeam.city} ${revealedTeam.name}`
+    : revealedPick?.team_key || '';
+  const revealedDivision = teamGroupLabel(revealedTeam);
 
   if (loading || !isLoaded) {
     return <LoadingOverlay />;
@@ -997,7 +1047,7 @@ export default function LiveDraftPage() {
               <button
                 className={classes.pauseBtn}
                 onClick={handleTogglePause}
-                disabled={isPauseSubmitting || isStartCountdown}
+                disabled={isPauseSubmitting || isStartCountdown || isPickReveal}
               >
                 {isPauseSubmitting
                   ? isPaused
@@ -1031,7 +1081,7 @@ export default function LiveDraftPage() {
                   [classes.lockInBtnDisabled]: !selectedTeam || isSubmitting,
                 })}
                 onClick={handleLockInPick}
-                disabled={!selectedTeam || isSubmitting || isStartCountdown}
+                disabled={!selectedTeam || isSubmitting || isStartCountdown || isPickReveal}
               >
                 {isSubmitting
                   ? 'Locking in...'
@@ -1177,10 +1227,10 @@ export default function LiveDraftPage() {
                               type="button"
                               className={classNames(classes.teamCard, {
                                 [classes.teamCardSelected]: isSelected,
-                                [classes.teamCardDisabled]: !isMyTurn || isStartCountdown,
+                                [classes.teamCardDisabled]: !isMyTurn || isStartCountdown || isPickReveal,
                               })}
                               onClick={() => handleSelectTeam(team)}
-                              disabled={!isMyTurn || isSubmitting || isStartCountdown}
+                              disabled={!isMyTurn || isSubmitting || isStartCountdown || isPickReveal}
                             >
                               <div className={classes.teamCardLogo}>
                                 <img
@@ -1351,6 +1401,56 @@ export default function LiveDraftPage() {
             <span className={classes.startCountdownTime}>
               {formatTime(startCountdown)}
             </span>
+          </div>
+        </div>
+      )}
+
+      {isPickReveal && revealedPick && (
+        <div
+          className={classes.startCountdownOverlay}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pick-result-title"
+        >
+          <div className={classes.pickResultCard}>
+            <div className={classes.pickResultPick}>
+              <span className={classes.pickResultLabel}>Pick</span>
+              <span className={classes.pickResultNumber}>
+                {revealedPickNumber}
+              </span>
+            </div>
+            {revealedTeam && (
+              <div className={classes.pickResultLogo}>
+                <img
+                  src={getTeamLogo(revealedTeam.key)}
+                  alt=""
+                  className={classes.pickResultLogoImg}
+                />
+              </div>
+            )}
+            <div className={classes.pickResultTeam}>
+              <h2 id="pick-result-title" className={classes.pickResultTeamName}>
+                {revealedTeamName}
+              </h2>
+              {revealedDivision && (
+                <span className={classes.pickResultDivision}>
+                  {revealedDivision}
+                </span>
+              )}
+            </div>
+            <div className={classes.pickResultFooter}>
+              <div className={classes.pickResultRule} />
+              <div className={classes.pickResultSelector}>
+                <span className={classes.pickResultSelectedBy}>Selected by</span>
+                <span className={classes.pickResultSelectorDivider} />
+                <span className={classes.pickResultPlayer}>
+                  {revealedPlayer?.name || 'Unknown'}
+                </span>
+                {revealedIsYou && (
+                  <span className={classes.pickResultYou}>You</span>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}
