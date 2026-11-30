@@ -12,10 +12,11 @@ export default function AcceptInvitePage() {
   const { getToken } = useAuth();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const [searchParams] = useSearchParams();
+  const paramsPoolId = searchParams.get('poolId');
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState(null);
   const [hasAttempted, setHasAttempted] = useState(false);
-  const [searchParams] = useSearchParams();
 
   const processInvitation = useCallback(async () => {
     if (hasAttempted) {
@@ -25,9 +26,10 @@ export default function AcceptInvitePage() {
 
     if (!isLoaded || !isSignedIn) return;
 
-    const poolId = user?.publicMetadata?.poolId || searchParams.get('poolId');
+    const poolId = paramsPoolId || user?.publicMetadata?.poolId;
     if (!poolId) {
       console.log('No poolId in metadata');
+      navigate('/pool-home');
       return;
     }
 
@@ -61,7 +63,16 @@ export default function AcceptInvitePage() {
       setIsProcessing(false);
       setHasAttempted(true);
     }
-  }, [user, isLoaded, isSignedIn, getToken, navigate, dispatch, hasAttempted]);
+  }, [
+    user,
+    isLoaded,
+    isSignedIn,
+    getToken,
+    navigate,
+    dispatch,
+    hasAttempted,
+    paramsPoolId,
+  ]);
 
   useEffect(() => {
     processInvitation();
