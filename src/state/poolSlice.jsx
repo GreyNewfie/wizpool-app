@@ -19,11 +19,14 @@ const initialState = {
       id: uuid(),
       name: '',
       teamName: '',
+      inviteStatus: 'accepted',
       teams: [],
     },
   ],
   name: '',
   userId: '',
+  userRole: '',
+  draftSession: null,
   storingPool: false,
   loading: false,
   error: null,
@@ -54,7 +57,7 @@ export const storePoolAsync = createAsyncThunk(
       if (!fetchedPool) {
         throw new Error('Failed to verify pool creation');
       }
-      
+
       return fetchedPool;
     } catch (error) {
       console.error('Error in pool creation process:', error);
@@ -145,7 +148,11 @@ const poolSlice = createSlice({
       return { ...state, name: action.payload };
     },
     addPlayer: (state, action) => {
-      state.players.push({ ...action.payload, id: uuid() });
+      state.players.push({
+        ...action.payload,
+        id: uuid(),
+        inviteStatus: action.payload.inviteStatus || 'pending',
+      });
     },
     deletePlayer: (state, action) => {
       const playerToDelete = action.payload;
@@ -162,8 +169,9 @@ const poolSlice = createSlice({
       }
     },
     setTeamName: (state, action) => {
-      const { teamName, playerIndex } = action.payload;
-      const player = state.players[playerIndex];
+      const { teamName } = action.payload;
+      const index = action.payload.playerIndex ?? action.payload.index;
+      const player = state.players[index];
 
       if (player) {
         player.teamName = teamName;
@@ -196,7 +204,7 @@ const poolSlice = createSlice({
     },
     setUserId: (state, action) => {
       return { ...state, userId: action.payload };
-    }
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -270,7 +278,7 @@ const poolSlice = createSlice({
       .addCase(updatePoolAsync.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message;
-      })
+      });
   },
 });
 

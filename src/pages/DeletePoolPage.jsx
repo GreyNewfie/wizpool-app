@@ -10,6 +10,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { deletePoolAsync, setPool, fetchPoolAsync } from '../state/poolSlice';
 import { fetchUserPoolsAsync } from '../state/userPoolsSlice';
+import { resetDraft } from '../state/draftSlice';
 import { Link, useNavigate } from 'react-router-dom';
 
 export default function DeletePoolPage() {
@@ -29,6 +30,7 @@ export default function DeletePoolPage() {
     try {
       const token = await getToken();
       await dispatch(deletePoolAsync({poolId, token})).unwrap();
+      dispatch(resetDraft());
 
       // After successful deletion, check if we have any pools left
       const response = await dispatch(fetchUserPoolsAsync({userId: user.id, token})).unwrap();
@@ -120,7 +122,7 @@ export default function DeletePoolPage() {
           onConfirm={() => handleDeletePool(poolIdToDelete)}
           itemName={poolNameToDelete}
           dialogTitle="Confirm Delete Pool"
-          disablePortal={false}
+          message={`Are you sure you want to delete ${poolNameToDelete}? This will also delete any live draft session, picks, and assigned teams for this pool.`}
         />
       </div>
     </div>

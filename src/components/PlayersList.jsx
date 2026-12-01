@@ -26,6 +26,7 @@ export default function PlayersList(props) {
             playerId={index}
             playerName={pool.players[index]?.name ?? ''}
             teamName={pool.players[index]?.teamName ?? ''}
+            isCreator={index === 0}
             handlePlayerNameChange={(e) =>
               props.handlePlayerNameChange(e.target.value, index)
             }
