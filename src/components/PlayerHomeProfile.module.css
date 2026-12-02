@@ -47,17 +47,28 @@
   color: var(--secondary-text-color);
 }
 
-@media (max-width: 400px) {
+@media (max-width: 425px) {
   .first-place-icon,
   .second-place-icon,
   .third-place-icon,
   .team-icon {
     width: 45px;
+    height: 45px;
     border-radius: 50%;
     padding: 4px;
   }
   .player-home-profile {
-    max-width: 70%;
+    max-width: 80%;
+  }
+
+  .player-info {
+    max-width: 80%;
+  }
+}
+
+@media (max-width: 375px) {
+  .player-home-profile {
+    max-width: 75%;
   }
 
   .player-info {
@@ -71,11 +82,11 @@
   .third-place-icon,
   .team-icon {
     width: 40px;
-    border-radius: 50%;
+    height: 40px;
     padding: 3px;
   }
 
   .player-home-profile {
-    max-width: 60%;
+    max-width: 70%;
   }
 }
