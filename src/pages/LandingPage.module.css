@@ -169,6 +169,7 @@
   color: var(--secondary-text-color);
 }
 
+.draft-section,
 .teams-section {
   display: flex;
   align-items: center;
@@ -176,6 +177,7 @@
   background-color: var(--main-bg-color);
 }
 
+.draft-container,
 .teams-container {
   max-width: 1200px;
   margin: 0 auto;
@@ -185,12 +187,19 @@
   align-items: center;
 }
 
+.draft-image img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
 .teams-image img {
   width: 100%;
   height: auto;
   border-radius: 8px;
 }
 
+.draft-content h2,
 .teams-content h2 {
   font-size: 2.5rem;
   font-weight: 600;
@@ -198,6 +207,7 @@
   color: var(--text-color);
 }
 
+.draft-content p,
 .teams-content p {
   font-size: 1.25rem;
   line-height: 1.6;
@@ -317,6 +327,7 @@
 
 @media (max-width: 968px) {
   .standings-section,
+  .draft-section,
   .teams-section,
   .picks-section,
   .features-grid-container {
@@ -326,6 +337,7 @@
   }
 
   .standings-container,
+  .draft-container,
   .teams-container,
   .picks-container {
     grid-template-columns: 1fr;
@@ -339,18 +351,21 @@
     flex-direction: column-reverse;
   }
 
+  .draft-container,
   .teams-container {
     display: flex;
     flex-direction: column;
   }
 
   .standings-content h2,
+  .draft-content h2,
   .teams-content h2,
   .picks-content h2 {
     font-size: 2.5rem;
   }
 
   .standings-content p,
+  .draft-content p,
   .teams-content p,
   .picks-content p {
     font-size: 1.1rem;
