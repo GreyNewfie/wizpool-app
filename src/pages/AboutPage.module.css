@@ -150,10 +150,44 @@
   align-items: center;
 }
 
-.guide-image img {
+.guide-image img,
+.guide-zoom img {
   max-width: 240px;
   border-radius: 8px;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.guide-zoom {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  border-radius: 8px;
+  line-height: 0;
+}
+
+.guide-zoom:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+.guide-image-group {
+  flex: 1.4;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.guide-image-group .guide-zoom {
+  width: 32%;
+  max-width: 180px;
+}
+
+.guide-image-group .guide-zoom img {
+  width: 100%;
+  max-width: none;
 }
 
 /* Features section */
@@ -352,6 +386,16 @@
   .guide-image {
     margin-bottom: 1.5rem;
   }
+
+  .guide-image-group {
+    width: 100%;
+    gap: 0.75rem;
+  }
+
+  .guide-image-group .guide-zoom {
+    width: 31%;
+    max-width: 180px;
+  }
   
   .sections-heading {
     font-size: 1.8rem;
@@ -394,4 +438,67 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+@media (max-width: 560px) {
+  .guide-image-group {
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .guide-image-group .guide-zoom {
+    width: auto;
+    max-width: 220px;
+  }
+
+  .guide-image-group .guide-zoom img {
+    max-width: 220px;
+  }
+}
+
+.preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.preview-dialog {
+  position: relative;
+  line-height: 0;
+}
+
+.preview-dialog img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(530px, 92vw);
+  max-height: 85vh;
+  border-radius: 12px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.preview-close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 999px;
+  background: rgba(20, 21, 23, 0.82);
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.preview-close:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
 }
