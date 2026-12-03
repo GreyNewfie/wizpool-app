@@ -1,4 +1,4 @@
-import React, {
+import {
   useEffect,
   useState,
   useMemo,
@@ -1382,10 +1382,6 @@ export default function LiveDraftPage() {
             </div>
             <div className={classes.boardTableBody}>
               {draftBoardData.map((row) => {
-                const pUserId =
-                  row.player.userId || row.player.user_id || row.player.clerkId;
-                const isOnline = !!(pUserId && onlineUsers[pUserId]);
-
                 return (
                   <div
                     key={row.player.id || row.player.player_id}
