@@ -88,7 +88,7 @@ export default function LiveDraftPage() {
     expiresAt: null,
     inFlight: false,
     retryAfter: 0,
-  })
+  });
 
   // Pick submission state
   const [selectedTeam, setSelectedTeam] = useState(null);
@@ -227,9 +227,7 @@ export default function LiveDraftPage() {
         if (!payload?.session) return;
 
         setDraftSession(payload.session);
-        dispatch(
-          setCurrentPickIndex(payload.session.current_pick_index || 0),
-        );
+        dispatch(setCurrentPickIndex(payload.session.current_pick_index || 0));
       })
       // Broadcast: pick made
       .on('broadcast', { event: 'pick_made' }, ({ payload }) => {
@@ -319,7 +317,7 @@ export default function LiveDraftPage() {
   const expiresAtTimestamp =
     draftSession?.expires_at || draftSession?.settings?.expires_at;
 
-  const isPaused = draftSession?.status === "paused";
+  const isPaused = draftSession?.status === 'paused';
   const pauseExpiresAt = draftSession?.pause_expires_at ?? null;
   const startsAt = draftSession?.settings?.startsAt ?? null;
   const startCountdown = (() => {
@@ -465,13 +463,13 @@ export default function LiveDraftPage() {
         }
       }
     } catch (err) {
-      console.error('Auto-resume failed:', err)
+      console.error('Auto-resume failed:', err);
       lock.expiresAt = null;
       lock.retryAfter = Date.now() + 5000;
     } finally {
       lock.inFlight = false;
     }
-  }, [draftSession?.id, pauseExpiresAt])
+  }, [draftSession?.id, pauseExpiresAt]);
 
   useEffect(() => {
     if (isPaused) {
@@ -485,7 +483,7 @@ export default function LiveDraftPage() {
         setPauseTimeRemaining(Math.max(0, Math.ceil((expiresAt - now) / 1000)));
 
         const resumeDelay = isAdmin ? 0 : 3000;
-        if (now >= expiresAt + resumeDelay) triggerAutoResume(); 
+        if (now >= expiresAt + resumeDelay) triggerAutoResume();
       };
 
       updatePauseTimer();
@@ -538,21 +536,21 @@ export default function LiveDraftPage() {
         clearInterval(timerIntervalRef.current);
         timerIntervalRef.current = null;
       }
-    };    
-}, [
-  isPaused,
-  pauseExpiresAt,
-  draftSession?.paused_remaining_seconds,
-  draftSession?.status,
-  draftSession?.id,
-  expiresAtTimestamp,
-  startsAt,
-  draftSession?.settings?.timePerPick,
-  isPickReveal,
-  isAdmin,
-  triggerAutoPick,
-  triggerAutoResume,
-])
+    };
+  }, [
+    isPaused,
+    pauseExpiresAt,
+    draftSession?.paused_remaining_seconds,
+    draftSession?.status,
+    draftSession?.id,
+    expiresAtTimestamp,
+    startsAt,
+    draftSession?.settings?.timePerPick,
+    isPickReveal,
+    isAdmin,
+    triggerAutoPick,
+    triggerAutoResume,
+  ]);
 
   useEffect(() => {
     if (!startsAt || draftSession?.status !== 'drafting') return;
@@ -826,7 +824,14 @@ export default function LiveDraftPage() {
   // --- ACTIONS ---
 
   const handleSelectTeam = (team) => {
-    if (!isMyTurn || isSubmitting || isPaused || isStartCountdown || isPickReveal) return;
+    if (
+      !isMyTurn ||
+      isSubmitting ||
+      isPaused ||
+      isStartCountdown ||
+      isPickReveal
+    )
+      return;
     setSelectedTeam(team);
   };
 
@@ -887,7 +892,13 @@ export default function LiveDraftPage() {
   };
 
   const handleTogglePause = async () => {
-    if (!draftSession?.id || isPauseSubmitting || isStartCountdown || isPickReveal) return;
+    if (
+      !draftSession?.id ||
+      isPauseSubmitting ||
+      isStartCountdown ||
+      isPickReveal
+    )
+      return;
     setIsPauseSubmitting(true);
     try {
       const token = await getToken();
@@ -1146,7 +1157,12 @@ export default function LiveDraftPage() {
                   [classes.lockInBtnDisabled]: !selectedTeam || isSubmitting,
                 })}
                 onClick={handleLockInPick}
-                disabled={!selectedTeam || isSubmitting || isStartCountdown || isPickReveal}
+                disabled={
+                  !selectedTeam ||
+                  isSubmitting ||
+                  isStartCountdown ||
+                  isPickReveal
+                }
               >
                 {isSubmitting
                   ? 'Locking in...'
@@ -1300,10 +1316,16 @@ export default function LiveDraftPage() {
                               type="button"
                               className={classNames(classes.teamCard, {
                                 [classes.teamCardSelected]: isSelected,
-                                [classes.teamCardDisabled]: !isMyTurn || isStartCountdown || isPickReveal,
+                                [classes.teamCardDisabled]:
+                                  !isMyTurn || isStartCountdown || isPickReveal,
                               })}
                               onClick={() => handleSelectTeam(team)}
-                              disabled={!isMyTurn || isSubmitting || isStartCountdown || isPickReveal}
+                              disabled={
+                                !isMyTurn ||
+                                isSubmitting ||
+                                isStartCountdown ||
+                                isPickReveal
+                              }
                             >
                               <div className={classes.teamCardLogo}>
                                 <img
@@ -1502,7 +1524,9 @@ export default function LiveDraftPage() {
             <div className={classes.pickResultFooter}>
               <div className={classes.pickResultRule} />
               <div className={classes.pickResultSelector}>
-                <span className={classes.pickResultSelectedBy}>Selected by</span>
+                <span className={classes.pickResultSelectedBy}>
+                  Selected by
+                </span>
                 <span className={classes.pickResultSelectorDivider} />
                 <span className={classes.pickResultPlayer}>
                   {revealedPlayer?.name || 'Unknown'}

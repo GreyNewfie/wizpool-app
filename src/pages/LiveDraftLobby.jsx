@@ -508,21 +508,22 @@ export default function LiveDraftLobby() {
           slots[pickNum - 1] = player;
         });
       });
-      flat.push(...slots)
+      flat.push(...slots);
     } else if (pickSequence === 'snake') {
       for (let round = 0; round < rounds; round++) {
-        const order = round % 2 === 0 ? orderedPlayers : [...orderedPlayers].reverse();
-        flat.push(...order)
+        const order =
+          round % 2 === 0 ? orderedPlayers : [...orderedPlayers].reverse();
+        flat.push(...order);
       }
     } else {
       for (let round = 0; round < rounds; round++) {
-        flat.push(...orderedPlayers)
+        flat.push(...orderedPlayers);
       }
     }
 
     const preview = [];
 
-    // Show the flat list of picks as picks by round. Number of picks in a round always = numPlayers. 
+    // Show the flat list of picks as picks by round. Number of picks in a round always = numPlayers.
     for (let i = 0; i < flat.length; i += numPlayers) {
       preview.push({
         // { label: R1, [player: {player}, ]}
@@ -530,8 +531,8 @@ export default function LiveDraftLobby() {
         picks: flat.slice(i, i + numPlayers).map((player, idx) => ({
           player,
           pickNum: i + idx + 1,
-        }))
-      })
+        })),
+      });
     }
 
     return preview;
@@ -579,363 +580,368 @@ export default function LiveDraftLobby() {
 
       <div className={classes.mainGrid}>
         <div className={classes.topRow}>
-        {/* Left Column: Player Order List */}
-        <div className={classes.leftColumn}>
-          <div className={classes.columnHeader}>
-            <div>
-              <span className={classes.columnTitle}>Draft Order</span>
-              <span className={classes.playerCount}>
-                ({rawPlayers.length} players)
-              </span>
+          {/* Left Column: Player Order List */}
+          <div className={classes.leftColumn}>
+            <div className={classes.columnHeader}>
+              <div>
+                <span className={classes.columnTitle}>Draft Order</span>
+                <span className={classes.playerCount}>
+                  ({rawPlayers.length} players)
+                </span>
+              </div>
+
+              {isAdmin && (
+                <button
+                  className={classes.randomizeBtn}
+                  onClick={handleShuffle}
+                >
+                  <ShuffleIcon fontSize="small" />
+                  <span>Randomize order</span>
+                </button>
+              )}
             </div>
 
-            {isAdmin && (
-              <button className={classes.randomizeBtn} onClick={handleShuffle}>
-                <ShuffleIcon fontSize="small" />
-                <span>Randomize order</span>
-              </button>
-            )}
-          </div>
+            <div className={classes.playerListCard}>
+              {isAdmin ? (
+                <DragDropContext onDragEnd={handleDragEnd}>
+                  <Droppable droppableId="players-droppable">
+                    {(provided) => (
+                      <div ref={provided.innerRef} {...provided.droppableProps}>
+                        {orderedPlayers.map((player, index) => {
+                          const pUserId =
+                            player.userId || player.user_id || player.clerkId;
+                          const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                          const isCurrent = pUserId === user?.id;
+                          const isPlayerAdmin =
+                            player.role === 'admin' ||
+                            player.userRole === 'admin';
+                          const playerId = player.id || player.player_id;
 
-          <div className={classes.playerListCard}>
-            {isAdmin ? (
-              <DragDropContext onDragEnd={handleDragEnd}>
-                <Droppable droppableId="players-droppable">
-                  {(provided) => (
-                    <div ref={provided.innerRef} {...provided.droppableProps}>
-                      {orderedPlayers.map((player, index) => {
-                        const pUserId =
-                          player.userId || player.user_id || player.clerkId;
-                        const isOnline = !!(pUserId && onlineUsers[pUserId]);
-                        const isCurrent = pUserId === user?.id;
-                        const isPlayerAdmin =
-                          player.role === 'admin' ||
-                          player.userRole === 'admin';
-                        const playerId = player.id || player.player_id;
-
-                        return (
-                          <Draggable
-                            key={playerId}
-                            draggableId={String(playerId)}
-                            index={index}
-                          >
-                            {(draggableProvided, snapshot) => (
-                              <div
-                                ref={draggableProvided.innerRef}
-                                {...draggableProvided.draggableProps}
-                                className={classNames(classes.playerRow, {
-                                  [classes.isDragging]: snapshot.isDragging,
-                                  [classes.offline]: !isOnline,
-                                })}
-                              >
-                                <div className={classes.playerRowLeft}>
-                                  <div
-                                    {...draggableProvided.dragHandleProps}
-                                    className={classes.dragHandle}
-                                  >
-                                    <DragIndicatorIcon fontSize="small" />
-                                  </div>
-                                  <span className={classes.orderNum}>
-                                    {index + 1}
-                                  </span>
-                                  <div className={classes.playerMeta}>
-                                    <span className={classes.playerName}>
-                                      {player.name}
-                                    </span>
-                                    {isCurrent && (
-                                      <span className={classes.youTag}>
-                                        You
-                                      </span>
-                                    )}
-                                    {isPlayerAdmin && (
-                                      <span className={classes.adminTag}>
-                                        Admin
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-
+                          return (
+                            <Draggable
+                              key={playerId}
+                              draggableId={String(playerId)}
+                              index={index}
+                            >
+                              {(draggableProvided, snapshot) => (
                                 <div
-                                  className={classNames(
-                                    classes.statusIndicator,
-                                    {
-                                      [classes.offline]: !isOnline,
-                                    },
-                                  )}
+                                  ref={draggableProvided.innerRef}
+                                  {...draggableProvided.draggableProps}
+                                  className={classNames(classes.playerRow, {
+                                    [classes.isDragging]: snapshot.isDragging,
+                                    [classes.offline]: !isOnline,
+                                  })}
                                 >
-                                  <span
-                                    className={classNames(classes.statusDot, {
-                                      [classes.offline]: !isOnline,
-                                    })}
-                                  />
-                                  <span>{isOnline ? 'Online' : 'Offline'}</span>
+                                  <div className={classes.playerRowLeft}>
+                                    <div
+                                      {...draggableProvided.dragHandleProps}
+                                      className={classes.dragHandle}
+                                    >
+                                      <DragIndicatorIcon fontSize="small" />
+                                    </div>
+                                    <span className={classes.orderNum}>
+                                      {index + 1}
+                                    </span>
+                                    <div className={classes.playerMeta}>
+                                      <span className={classes.playerName}>
+                                        {player.name}
+                                      </span>
+                                      {isCurrent && (
+                                        <span className={classes.youTag}>
+                                          You
+                                        </span>
+                                      )}
+                                      {isPlayerAdmin && (
+                                        <span className={classes.adminTag}>
+                                          Admin
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  <div
+                                    className={classNames(
+                                      classes.statusIndicator,
+                                      {
+                                        [classes.offline]: !isOnline,
+                                      },
+                                    )}
+                                  >
+                                    <span
+                                      className={classNames(classes.statusDot, {
+                                        [classes.offline]: !isOnline,
+                                      })}
+                                    />
+                                    <span>
+                                      {isOnline ? 'Online' : 'Offline'}
+                                    </span>
+                                  </div>
                                 </div>
-                              </div>
-                            )}
-                          </Draggable>
-                        );
-                      })}
-                      {provided.placeholder}
-                    </div>
-                  )}
-                </Droppable>
-              </DragDropContext>
-            ) : (
-              <div>
-                {orderedPlayers.map((player, index) => {
-                  const pUserId =
-                    player.userId || player.user_id || player.clerkId;
-                  const isOnline = !!(pUserId && onlineUsers[pUserId]);
-                  const isCurrent = pUserId === user?.id;
-                  const isPlayerAdmin =
-                    player.role === 'admin' || player.userRole === 'admin';
-                  const playerId = player.id || player.player_id;
-
-                  return (
-                    <div
-                      key={playerId}
-                      className={classNames(classes.playerRow, {
-                        [classes.offline]: !isOnline,
-                      })}
-                    >
-                      <div className={classes.playerRowLeft}>
-                        <span className={classes.orderNum}>{index + 1}</span>
-                        <div className={classes.playerMeta}>
-                          <span className={classes.playerName}>
-                            {player.name}
-                          </span>
-                          {isCurrent && (
-                            <span className={classes.youTag}>You</span>
-                          )}
-                          {isPlayerAdmin && (
-                            <span className={classes.adminTag}>Admin</span>
-                          )}
-                        </div>
+                              )}
+                            </Draggable>
+                          );
+                        })}
+                        {provided.placeholder}
                       </div>
+                    )}
+                  </Droppable>
+                </DragDropContext>
+              ) : (
+                <div>
+                  {orderedPlayers.map((player, index) => {
+                    const pUserId =
+                      player.userId || player.user_id || player.clerkId;
+                    const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                    const isCurrent = pUserId === user?.id;
+                    const isPlayerAdmin =
+                      player.role === 'admin' || player.userRole === 'admin';
+                    const playerId = player.id || player.player_id;
 
+                    return (
                       <div
-                        className={classNames(classes.statusIndicator, {
+                        key={playerId}
+                        className={classNames(classes.playerRow, {
                           [classes.offline]: !isOnline,
                         })}
                       >
-                        <span
-                          className={classNames(classes.statusDot, {
+                        <div className={classes.playerRowLeft}>
+                          <span className={classes.orderNum}>{index + 1}</span>
+                          <div className={classes.playerMeta}>
+                            <span className={classes.playerName}>
+                              {player.name}
+                            </span>
+                            {isCurrent && (
+                              <span className={classes.youTag}>You</span>
+                            )}
+                            {isPlayerAdmin && (
+                              <span className={classes.adminTag}>Admin</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div
+                          className={classNames(classes.statusIndicator, {
                             [classes.offline]: !isOnline,
                           })}
-                        />
-                        <span>{isOnline ? 'Online' : 'Offline'}</span>
+                        >
+                          <span
+                            className={classNames(classes.statusDot, {
+                              [classes.offline]: !isOnline,
+                            })}
+                          />
+                          <span>{isOnline ? 'Online' : 'Offline'}</span>
+                        </div>
                       </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className={classes.configColumn}>
+            <div className={classes.columnHeader}>
+              <span className={classes.columnTitle}>Draft Configuration</span>
+              <span className={classes.headerMeta}>
+                {isAdmin ? 'Admin editable' : 'Set by commissioner'}
+              </span>
+            </div>
+
+            <div className={classes.cardContainer}>
+              <div className={classes.settingsGrid}>
+                {/* Timer Setting */}
+                <div className={classes.settingItem}>
+                  <span className={classes.settingLabel}>Timer per pick</span>
+                  {isAdmin ? (
+                    <select
+                      className={classes.selectInput}
+                      value={timePerPick}
+                      onChange={handleTimeChange}
+                    >
+                      {timeOptions.map((sec) => (
+                        <option key={sec} value={sec}>
+                          {sec} seconds
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className={classes.readOnlyValue}>
+                      {timePerPick} seconds
                     </div>
-                  );
-                })}
+                  )}
+                </div>
+
+                {/* Pick Sequence */}
+                <div
+                  className={classNames(
+                    classes.settingItem,
+                    classes.settingItemSequence,
+                  )}
+                >
+                  <span className={classes.settingLabel}>Pick sequence</span>
+                  {isAdmin ? (
+                    <div className={classes.segmentedControl}>
+                      <button
+                        type="button"
+                        className={classNames(classes.segmentBtn, {
+                          [classes.active]: pickSequence === 'snake',
+                        })}
+                        onClick={() => handleSequenceChange('snake')}
+                      >
+                        Snake
+                      </button>
+                      <button
+                        type="button"
+                        className={classNames(classes.segmentBtn, {
+                          [classes.active]: pickSequence === 'linear',
+                        })}
+                        onClick={() => handleSequenceChange('linear')}
+                      >
+                        Linear
+                      </button>
+                      <button
+                        type="button"
+                        className={classNames(classes.segmentBtn, {
+                          [classes.active]: pickSequence === 'weighted',
+                        })}
+                        onClick={() => handleSequenceChange('weighted')}
+                        disabled={!canUseWeighted}
+                        title={
+                          !canUseWeighted
+                            ? 'Weighted order requires exactly 10 players and 3 teams per player'
+                            : undefined
+                        }
+                      >
+                        Weighted
+                      </button>
+                    </div>
+                  ) : (
+                    <div className={classes.readOnlyValue}>
+                      {pickSequence === 'snake'
+                        ? 'Snake'
+                        : pickSequence === 'weighted'
+                          ? 'Weighted'
+                          : 'Linear'}
+                    </div>
+                  )}
+                </div>
+
+                {/* Teams Per Player */}
+                <div className={classes.settingItem}>
+                  <span className={classes.settingLabel}>Teams / player</span>
+                  {isAdmin ? (
+                    <select
+                      className={classes.selectInput}
+                      value={teamsPerPlayer}
+                      onChange={handleTeamsChange}
+                    >
+                      {maxTeamsOptions.map((t) => (
+                        <option key={t} value={t}>
+                          {t} teams
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className={classes.readOnlyValue}>
+                      {teamsPerPlayer} teams
+                    </div>
+                  )}
+                </div>
               </div>
-            )}
+
+              <div className={classes.summaryFooter}>
+                <span>
+                  Total picks:{' '}
+                  <strong className={classes.summaryHighlight}>
+                    {totalPicks} picks across {teamsPerPlayer} rounds
+                  </strong>
+                </span>
+                <span>Estimated time: ~{estimatedMins} mins</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className={classes.configColumn}>
-              <div className={classes.columnHeader}>
-                <span className={classes.columnTitle}>Draft Configuration</span>
-                <span className={classes.headerMeta}>
-                  {isAdmin ? 'Admin editable' : 'Set by commissioner'}
-                </span>
-              </div>
-
-              <div className={classes.cardContainer}>
-                <div className={classes.settingsGrid}>
-                  {/* Timer Setting */}
-                  <div className={classes.settingItem}>
-                    <span className={classes.settingLabel}>Timer per pick</span>
-                    {isAdmin ? (
-                      <select
-                        className={classes.selectInput}
-                        value={timePerPick}
-                        onChange={handleTimeChange}
-                      >
-                        {timeOptions.map((sec) => (
-                          <option key={sec} value={sec}>
-                            {sec} seconds
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <div className={classes.readOnlyValue}>
-                        {timePerPick} seconds
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Pick Sequence */}
-                  <div
-                    className={classNames(
-                      classes.settingItem,
-                      classes.settingItemSequence,
-                    )}
-                  >
-                    <span className={classes.settingLabel}>Pick sequence</span>
-                    {isAdmin ? (
-                      <div className={classes.segmentedControl}>
-                        <button
-                          type="button"
-                          className={classNames(classes.segmentBtn, {
-                            [classes.active]: pickSequence === 'snake',
-                          })}
-                          onClick={() => handleSequenceChange('snake')}
-                        >
-                          Snake
-                        </button>
-                        <button
-                          type="button"
-                          className={classNames(classes.segmentBtn, {
-                            [classes.active]: pickSequence === 'linear',
-                          })}
-                          onClick={() => handleSequenceChange('linear')}
-                        >
-                          Linear
-                        </button>
-                        <button
-                          type="button"
-                          className={classNames(classes.segmentBtn, {
-                            [classes.active]: pickSequence === 'weighted',
-                          })}
-                          onClick={() => handleSequenceChange('weighted')}
-                          disabled={!canUseWeighted}
-                          title={
-                            !canUseWeighted
-                              ? 'Weighted order requires exactly 10 players and 3 teams per player'
-                              : undefined
-                          }
-                        >
-                          Weighted
-                        </button>
-                      </div>
-                    ) : (
-                      <div className={classes.readOnlyValue}>
-                        {pickSequence === 'snake'
-                          ? 'Snake'
-                          : pickSequence === 'weighted'
-                            ? 'Weighted'
-                            : 'Linear'}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Teams Per Player */}
-                  <div className={classes.settingItem}>
-                    <span className={classes.settingLabel}>Teams / player</span>
-                    {isAdmin ? (
-                      <select
-                        className={classes.selectInput}
-                        value={teamsPerPlayer}
-                        onChange={handleTeamsChange}
-                      >
-                        {maxTeamsOptions.map((t) => (
-                          <option key={t} value={t}>
-                            {t} teams
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <div className={classes.readOnlyValue}>
-                        {teamsPerPlayer} teams
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className={classes.summaryFooter}>
-                  <span>
-                    Total picks:{' '}
-                    <strong className={classes.summaryHighlight}>
-                      {totalPicks} picks across {teamsPerPlayer} rounds
-                    </strong>
-                  </span>
-                  <span>Estimated time: ~{estimatedMins} mins</span>
-                </div>
-              </div>
-        </div>
-        </div>
-
         {/* Draft Flow Preview Section */}
-            <div className={classes.sectionGroup}>
-              <div className={classes.columnHeader}>
-                <h2 className={classes.columnTitle}>Order Flow Preview</h2>
-                <span className={classes.cardSubtext}>
-                  {pickSequence === 'snake'
-                    ? 'Snake reverses each round'
-                    : pickSequence === 'weighted'
-                      ? 'Weighted sequence by position'
-                      : 'Standard order each round'}
-                </span>
-              </div>
+        <div className={classes.sectionGroup}>
+          <div className={classes.columnHeader}>
+            <h2 className={classes.columnTitle}>Order Flow Preview</h2>
+            <span className={classes.cardSubtext}>
+              {pickSequence === 'snake'
+                ? 'Snake reverses each round'
+                : pickSequence === 'weighted'
+                  ? 'Weighted sequence by position'
+                  : 'Standard order each round'}
+            </span>
+          </div>
 
-              <div className={classes.cardContainer}>
-                <div className={classes.flowContainer}>
-                  {previewRounds.map((round) => (
-                    <div key={round.label} className={classes.flowRow}>
-                      <span className={classes.roundLabel}>{round.label}:</span>
-                      {round.picks.map((item, idx) => {
-                        const p = item.player;
-                        const pUserId = p?.userId || p?.user_id || p?.clerkId;
-                        const isOnline = !!(pUserId && onlineUsers[pUserId]);
-                        const isCurrent = pUserId === user?.id;
+          <div className={classes.cardContainer}>
+            <div className={classes.flowContainer}>
+              {previewRounds.map((round) => (
+                <div key={round.label} className={classes.flowRow}>
+                  <span className={classes.roundLabel}>{round.label}:</span>
+                  {round.picks.map((item, idx) => {
+                    const p = item.player;
+                    const pUserId = p?.userId || p?.user_id || p?.clerkId;
+                    const isOnline = !!(pUserId && onlineUsers[pUserId]);
+                    const isCurrent = pUserId === user?.id;
 
-                        return (
-                          <div
-                            key={item.pickNum}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                            }}
-                          >
-                            <div
-                              className={classNames(classes.flowNode, {
-                                [classes.isYou]: isCurrent,
-                                [classes.isOffline]: !isOnline,
-                              })}
-                            >
-                              {item.pickNum}:{' '}
-                              {p?.name?.split(' ')[0] || `P${item.pickNum}`}
-                            </div>
-                            {idx < Math.min(round.picks.length) - 1 && (
-                              <span className={classes.flowArrow}>→</span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
+                    return (
+                      <div
+                        key={item.pickNum}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: '6px',
+                        }}
+                      >
+                        <div
+                          className={classNames(classes.flowNode, {
+                            [classes.isYou]: isCurrent,
+                            [classes.isOffline]: !isOnline,
+                          })}
+                        >
+                          {item.pickNum}:{' '}
+                          {p?.name?.split(' ')[0] || `P${item.pickNum}`}
+                        </div>
+                        {idx < Math.min(round.picks.length) - 1 && (
+                          <span className={classes.flowArrow}>→</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
-              </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Launch / Waiting Section */}
+        {isAdmin ? (
+          <div className={classes.actionSection}>
+            <div className={classes.actionMeta}>
+              <span className={classes.actionTitle}>Launch Live Draft</span>
+              <span className={classes.actionSubtext}>
+                {offlinePlayersCount > 0
+                  ? `${offlinePlayersCount} player(s) offline (will auto-pick if absent)`
+                  : 'All players are online and ready.'}
+              </span>
             </div>
 
-          {/* Launch / Waiting Section */}
-          {isAdmin ? (
-            <div className={classes.actionSection}>
-              <div className={classes.actionMeta}>
-                <span className={classes.actionTitle}>Launch Live Draft</span>
-                <span className={classes.actionSubtext}>
-                  {offlinePlayersCount > 0
-                    ? `${offlinePlayersCount} player(s) offline (will auto-pick if absent)`
-                    : 'All players are online and ready.'}
-                </span>
-              </div>
-
-              <button
-                className={classes.startBtn}
-                onClick={handleStartDraftClick}
-                disabled={isStarting || rawPlayers.length === 0}
-              >
-                {isStarting ? 'Starting...' : 'Start Draft'}
-              </button>
-            </div>
-          ) : (
-            <div className={classes.waitingCard}>
-              <div className={classes.waitingSpinner} />
-              <span>Waiting for commissioner to start the draft...</span>
-            </div>
-          )}
+            <button
+              className={classes.startBtn}
+              onClick={handleStartDraftClick}
+              disabled={isStarting || rawPlayers.length === 0}
+            >
+              {isStarting ? 'Starting...' : 'Start Draft'}
+            </button>
+          </div>
+        ) : (
+          <div className={classes.waitingCard}>
+            <div className={classes.waitingSpinner} />
+            <span>Waiting for commissioner to start the draft...</span>
+          </div>
+        )}
       </div>
 
       {/* Confirmation Dialog for Offline Players */}

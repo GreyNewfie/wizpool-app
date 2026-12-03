@@ -66,7 +66,7 @@ export async function startDraft(sessionId, token, playerOrder) {
 }
 
 export async function pauseDraft(sessionId, token) {
-  const payload = { sessionId }
+  const payload = { sessionId };
 
   try {
     const response = await fetch(`${BASE_URL}/draft/pause`, {
@@ -95,7 +95,7 @@ export async function pauseDraft(sessionId, token) {
 }
 
 export async function resumeDraft(sessionId, token) {
-  const payload = { sessionId }
+  const payload = { sessionId };
 
   try {
     const response = await fetch(`${BASE_URL}/draft/resume`, {

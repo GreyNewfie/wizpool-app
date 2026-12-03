@@ -58,7 +58,9 @@
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: transform 0.2s ease, opacity 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
   font-weight: 500;
 }
 
@@ -77,7 +79,11 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
-  background: linear-gradient(325deg, var(--main-bg-color) 40%, var(--darkest-purple) 100%);
+  background: linear-gradient(
+    325deg,
+    var(--main-bg-color) 40%,
+    var(--darkest-purple) 100%
+  );
 }
 
 .hero-content {
@@ -116,7 +122,9 @@
   border: none;
   border-radius: 8px;
   cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
   font-weight: 600;
 }
 
@@ -260,13 +268,17 @@
   gap: 1.5rem;
   transition: all 0.3s ease;
   border: 1px solid rgba(102, 105, 168, 0.3);
-  box-shadow: 0 8px 12px rgba(103, 104, 169, 0.2), 0 3px 6px rgba(103, 104, 169, 0.15);
+  box-shadow:
+    0 8px 12px rgba(103, 104, 169, 0.2),
+    0 3px 6px rgba(103, 104, 169, 0.15);
   height: 315px;
 }
 
 .feature-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 15px 20px rgba(103, 104, 169, 0.25), 0 10px 10px rgba(103, 104, 169, 0.2);
+  box-shadow:
+    0 15px 20px rgba(103, 104, 169, 0.25),
+    0 10px 10px rgba(103, 104, 169, 0.2);
   border-color: rgba(103, 104, 169, 0.2);
 }
 
@@ -343,8 +355,6 @@
   .picks-content p {
     font-size: 1.1rem;
   }
-
-
 
   .features-grid-container {
     grid-template-columns: 1fr;
@@ -446,11 +456,11 @@
     padding: 0.8rem 2rem;
     font-size: 1rem;
   }
-  
+
   .nav-logo {
     width: 150px;
   }
-  
+
   .landing-nav {
     padding: 1rem 4%;
     height: 80px;

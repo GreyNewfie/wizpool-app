@@ -10,7 +10,7 @@ const initialState = {
 
 export const fetchUserPoolsAsync = createAsyncThunk(
   'userPools/fetchUserPools',
-  async ({userId, token}, { rejectWithValue }) => {
+  async ({ userId, token }, { rejectWithValue }) => {
     try {
       const userPools = await fetchUserPools(userId, token);
       return userPools;

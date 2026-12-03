@@ -1,4 +1,5 @@
 import { useNavigate, Link } from 'react-router-dom';
+import PropTypes from 'prop-types';
 import classes from './AboutPage.module.css';
 import { useState, useEffect, useRef } from 'react';
 import IconButton from '@mui/material/IconButton';
@@ -16,6 +17,12 @@ const GuideImage = ({ src, alt, onOpen }) => (
     <img src={src} alt="" />
   </button>
 );
+
+GuideImage.propTypes = {
+  src: PropTypes.string.isRequired,
+  alt: PropTypes.string.isRequired,
+  onOpen: PropTypes.func.isRequired,
+};
 
 const AboutPage = () => {
   const navigate = useNavigate();
@@ -286,8 +293,8 @@ const AboutPage = () => {
             <h3>5. Draft Your Teams</h3>
             <p>
               When you are on the clock, pick from the teams still available.
-              Switch between Teams Left, My Roster, and the Board to follow
-              your picks and the rest of the draft.
+              Switch between Teams Left, My Roster, and the Board to follow your
+              picks and the rest of the draft.
             </p>
           </div>
           <div className={classes['guide-image-group']}>

@@ -18,8 +18,10 @@ export default function DeletePoolPage() {
   const navigate = useNavigate();
   const { getToken } = useAuth();
   const { user } = useUser();
-  const { pools: userPools = [], loading } = useSelector((state) => state.userPools);
-  const pool = useSelector(state => state.pool )
+  const { pools: userPools = [], loading } = useSelector(
+    (state) => state.userPools,
+  );
+  const pool = useSelector((state) => state.pool);
   const isDesktop = useIsDesktop();
 
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
@@ -29,11 +31,13 @@ export default function DeletePoolPage() {
   const handleDeletePool = async (poolId) => {
     try {
       const token = await getToken();
-      await dispatch(deletePoolAsync({poolId, token})).unwrap();
+      await dispatch(deletePoolAsync({ poolId, token })).unwrap();
       dispatch(resetDraft());
 
       // After successful deletion, check if we have any pools left
-      const response = await dispatch(fetchUserPoolsAsync({userId: user.id, token})).unwrap();
+      const response = await dispatch(
+        fetchUserPoolsAsync({ userId: user.id, token }),
+      ).unwrap();
       const remainingPools = response || [];
 
       // If the active pool was deleted
@@ -42,11 +46,13 @@ export default function DeletePoolPage() {
         if (remainingPools.length > 0) {
           const nextPool = remainingPools[0];
           dispatch(setPool(nextPool));
-          await dispatch(fetchPoolAsync({poolId: nextPool.id, token})).unwrap();
+          await dispatch(
+            fetchPoolAsync({ poolId: nextPool.id, token }),
+          ).unwrap();
         } else {
-          navigate('/choose-league')
+          navigate('/choose-league');
+        }
       }
-    }
     } catch (error) {
       console.error('Error deleting pool: ', error);
     } finally {
@@ -68,14 +74,9 @@ export default function DeletePoolPage() {
 
   return (
     <div className={classes['page-container']}>
-      {isDesktop && (
-        <DesktopNavHeader />
-      )}
+      {isDesktop && <DesktopNavHeader />}
       <div className={classes['delete-pool']}>
-        <PageHeader
-          headerText={pool.name}
-          poolName={pool.name}
-        />
+        <PageHeader headerText={pool.name} poolName={pool.name} />
         <div className={classes['all-pools']}>
           <p>{`Select the pool that you want to delete. If you delete your only pool
         you'll automatically begin creating a new pool.`}</p>
@@ -83,36 +84,37 @@ export default function DeletePoolPage() {
             <LoadingOverlay />
           ) : userPools.length === 0 ? (
             <>
-            <p>No pools available</p>
-            <Link to="/choose-league">
-              <button className={classes['primary-button']}>Create a Pool</button>
-            </Link> 
-            </>           
+              <p>No pools available</p>
+              <Link to="/choose-league">
+                <button className={classes['primary-button']}>
+                  Create a Pool
+                </button>
+              </Link>
+            </>
           ) : (
             userPools.map((storedPool) => {
-            return (
-              <div key={storedPool.id} className={classes.pool}>
-                <div className={classes['pool-profile']}>
-                  <img
-                    className={classes['wizpool-icon']}
-                    src="./wizpool-trophy-icon-512x512.png"
-                    alt="WizPool trophy icon"
-                  />
-                  <h4>{storedPool.name}</h4>
+              return (
+                <div key={storedPool.id} className={classes.pool}>
+                  <div className={classes['pool-profile']}>
+                    <img
+                      className={classes['wizpool-icon']}
+                      src="./wizpool-trophy-icon-512x512.png"
+                      alt="WizPool trophy icon"
+                    />
+                    <h4>{storedPool.name}</h4>
+                  </div>
+                  <button
+                    className={classes['delete-btn']}
+                    onClick={() =>
+                      handleOpenConfirmDialog(storedPool.id, storedPool.name)
+                    }
+                  >
+                    Delete
+                  </button>
                 </div>
-                <button
-                  className={classes['delete-btn']}
-                  onClick={() =>
-                    handleOpenConfirmDialog(storedPool.id, storedPool.name)
-                  }
-                >
-                  Delete
-                </button>
-              </div>
-            );
-          })
+              );
+            })
           )}
-
         </div>
 
         {!isDesktop && <MobileNavMenu className={classes['bottom-menu']} />}
