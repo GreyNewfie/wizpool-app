@@ -52,7 +52,7 @@ export default function MockDraftTeamsList({ playerIndex }) {
   const groupedByConference = useMemo(() => {
     // First, group by conference
     const conferenceMap = new Map();
-    
+
     for (const t of availableTeams) {
       const conf =
         t?.conference ??
@@ -60,67 +60,67 @@ export default function MockDraftTeamsList({ playerIndex }) {
         t?.conferenceName ??
         t?.conference_name ??
         'Other';
-        
+
       // Get or create the conference entry
       if (!conferenceMap.has(conf)) {
         conferenceMap.set(conf, new Map());
       }
-      
+
       // Get division or use fallback
-      const div = 
-        t?.division ?? 
-        t?.div ?? 
-        t?.divisionName ?? 
-        t?.division_name ?? 
-        'Other';
-        
+      const div =
+        t?.division ?? t?.div ?? t?.divisionName ?? t?.division_name ?? 'Other';
+
       // Get or create the division entry within this conference
       const divisionMap = conferenceMap.get(conf);
       if (!divisionMap.has(div)) {
         divisionMap.set(div, []);
       }
-      
+
       // Add team to its division
       divisionMap.get(div).push(t);
     }
-    
+
     // Sort teams within each division by City + Name
-    conferenceMap.forEach(divisionMap => {
-      divisionMap.forEach(teams => {
+    conferenceMap.forEach((divisionMap) => {
+      divisionMap.forEach((teams) => {
         teams.sort((a, b) =>
-          `${a.city} ${a.name}`.localeCompare(`${b.city} ${b.name}`)
+          `${a.city} ${a.name}`.localeCompare(`${b.city} ${b.name}`),
         );
       });
     });
-    
+
     // Create the final structure with preferred ordering
     const preferredOrder = ['AFC', 'NFC'];
     const divisionOrder = ['East', 'North', 'South', 'West'];
-    
+
     // Create conference objects
-    const conferences = Array.from(conferenceMap.entries()).map(([name, divisionMap]) => {
-      // Create division objects within this conference
-      const divisions = Array.from(divisionMap.entries()).map(([divName, teams]) => ({
-        name: divName,
-        teams
-      }));
-      
-      // Sort divisions by preferred order
-      divisions.sort((a, b) => {
-        const ia = divisionOrder.indexOf(a.name);
-        const ib = divisionOrder.indexOf(b.name);
-        const ra = ia === -1 ? 999 : ia;
-        const rb = ib === -1 ? 999 : ib;
-        if (ra !== rb) return ra - rb;
-        return a.name.localeCompare(b.name);
-      });
-      
-      return {
-        name,
-        divisions
-      };
-    });
-    
+    const conferences = Array.from(conferenceMap.entries()).map(
+      ([name, divisionMap]) => {
+        // Create division objects within this conference
+        const divisions = Array.from(divisionMap.entries()).map(
+          ([divName, teams]) => ({
+            name: divName,
+            teams,
+          }),
+        );
+
+        // Sort divisions by preferred order
+        divisions.sort((a, b) => {
+          const ia = divisionOrder.indexOf(a.name);
+          const ib = divisionOrder.indexOf(b.name);
+          const ra = ia === -1 ? 999 : ia;
+          const rb = ib === -1 ? 999 : ib;
+          if (ra !== rb) return ra - rb;
+          return a.name.localeCompare(b.name);
+        });
+
+        return {
+          name,
+          divisions,
+        };
+      },
+    );
+
     // Sort conferences by preferred order
     conferences.sort((a, b) => {
       const ia = preferredOrder.indexOf(a.name);
@@ -130,7 +130,7 @@ export default function MockDraftTeamsList({ playerIndex }) {
       if (ra !== rb) return ra - rb;
       return a.name.localeCompare(b.name);
     });
-    
+
     return conferences;
   }, [availableTeams]);
 
@@ -151,9 +151,14 @@ export default function MockDraftTeamsList({ playerIndex }) {
       ) : (
         groupedByConference.map((conference) => (
           <div key={conference.name} className={classes.conference}>
-            {conference.divisions.map(division => (
-              <div key={`${conference.name}-${division.name}`} className={classes.division}>
-                <h4 className={classes.divisionTitle}>{`${conference.name} ${division.name}`}</h4>
+            {conference.divisions.map((division) => (
+              <div
+                key={`${conference.name}-${division.name}`}
+                className={classes.division}
+              >
+                <h4
+                  className={classes.divisionTitle}
+                >{`${conference.name} ${division.name}`}</h4>
                 <ul className={classes.list}>
                   {division.teams.map((team) => {
                     const lowerKey = team.key.toLowerCase();
@@ -171,7 +176,9 @@ export default function MockDraftTeamsList({ playerIndex }) {
                             alt={`${team.city} ${team.name} ${pool.league} team logo`}
                             loading="lazy"
                           />
-                          <span className={classes.name}>{`${team.city} ${team.name}`}</span>
+                          <span
+                            className={classes.name}
+                          >{`${team.city} ${team.name}`}</span>
                         </button>
                       </li>
                     );

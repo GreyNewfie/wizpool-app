@@ -49,13 +49,13 @@ export default function ChoosePlayerPage() {
 
   return (
     <div className={classes['assign-teams-page']}>
-    {isStoringPool && <LoadingOverlay />}
+      {isStoringPool && <LoadingOverlay />}
       <div className={classes['assign-teams-page-header']}>
         <BackHeaderButton path="/create-pool" />
         <h2>Assign Teams</h2>
       </div>
       <ChoosePlayerList />
-        <PrimaryActionButton
+      <PrimaryActionButton
         text="Create Pool"
         handleClick={handleStorePool}
         disabled={!areTeamsSelected}

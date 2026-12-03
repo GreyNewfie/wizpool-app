@@ -17,9 +17,7 @@ export default function PageHeader(props) {
       <button className={classes['right-header-btn']}>
         {props.rightBtnText}
       </button>
-      {!isDesktop && (
-        <UserMenu />
-      )}
+      {!isDesktop && <UserMenu />}
     </div>
   );
 }

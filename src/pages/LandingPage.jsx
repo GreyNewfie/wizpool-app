@@ -154,6 +154,24 @@ const LandingPage = () => {
         </div>
       </section>
       <h2 className={classes['sections-heading']}>How WizPool Works</h2>
+      <section className={classes['draft-section']}>
+        <div className={classes['draft-container']}>
+          <div className={classes['draft-content']}>
+            <h2>Create Your League</h2>
+            <p>
+              Create your league and send invites so players can join. During
+              the live draft, players pick their teams, and WizPool handles the
+              tracking for the rest of the season.
+            </p>
+          </div>
+          <div className={classes['draft-image']}>
+            <img
+              src="live-draft.png"
+              alt="Live draft with a player on the clock and available teams to pick"
+            />
+          </div>
+        </div>
+      </section>
       <section className={classes['standings-section']}>
         <div className={classes['standings-container']}>
           <div className={classes['standings-image']}>
@@ -195,8 +213,8 @@ const LandingPage = () => {
         <div className={classes['picks-container']}>
           <div className={classes['picks-image']}>
             <img
-              src="choose-league-530x600.png"
-              alt="WizPool Team Selection List showing teams and their records"
+              src="league-picks.png"
+              alt="Picked Teams list ordered from best to worst record, with the player who selected each team"
             />
           </div>
           <div className={classes['picks-content']}>

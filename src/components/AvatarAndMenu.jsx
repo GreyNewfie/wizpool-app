@@ -13,7 +13,7 @@ import { StyledEngineProvider } from '@mui/material/styles';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchPoolAsync, setPool} from '../state/poolSlice';
+import { fetchPoolAsync, setPool } from '../state/poolSlice';
 import { v4 as uuid } from 'uuid';
 import { useNavigate } from 'react-router-dom';
 import { fetchUserPoolsAsync } from '../state/userPoolsSlice';
@@ -47,19 +47,19 @@ export default function AvatarAndMenu() {
   useEffect(() => {
     const updateUserPools = async () => {
       const token = await getToken();
-    
-    if (!userPools.length > 0 && user?.id) {
-      dispatch(fetchUserPoolsAsync({userId: user.id, token}));
-    }
 
-    if (userPools.length > 1) {
-      setOtherUserPools(
-        userPools.filter((userPool) => userPool.id !== pool.id),
-      );
-    }
+      if (!userPools.length > 0 && user?.id) {
+        dispatch(fetchUserPoolsAsync({ userId: user.id, token }));
+      }
+
+      if (userPools.length > 1) {
+        setOtherUserPools(
+          userPools.filter((userPool) => userPool.id !== pool.id),
+        );
+      }
     };
 
-  updateUserPools();
+    updateUserPools();
   }, [user?.id, dispatch, pool.id, userPools, getToken]);
 
   const handleMenuOpen = (event) => setAnchorEl(event.currentTarget);
@@ -89,7 +89,7 @@ export default function AvatarAndMenu() {
 
   const handleSwitchPool = async (poolId) => {
     const token = await getToken();
-    dispatch(fetchPoolAsync({poolId, token}));
+    dispatch(fetchPoolAsync({ poolId, token }));
     localStorage.setItem('activePoolId', poolId); // Update local storage to indicate acttive pool
     handleMenuClose();
   };

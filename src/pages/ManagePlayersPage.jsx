@@ -67,9 +67,7 @@ export default function ManagePlayersPage() {
 
   return (
     <div className={classes['page-container']}>
-      {isDesktop && (
-        <DesktopNavHeader />
-      )}
+      {isDesktop && <DesktopNavHeader />}
       <div className={classes['manage-players']}>
         <PageHeader
           headerText="Manage Players"
