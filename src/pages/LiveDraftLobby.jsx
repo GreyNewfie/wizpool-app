@@ -13,8 +13,6 @@ import classNames from 'classnames';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import ShuffleIcon from '@mui/icons-material/Shuffle';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import CheckIcon from '@mui/icons-material/Check';
 import { supabase } from '../config/supabaseClient';
 import { fetchPoolByIdAsync } from '../state/poolSlice';
 import { setSessionId, setPickOrder } from '../state/draftSlice';
@@ -41,7 +39,6 @@ export default function LiveDraftLobby() {
   const [pickSequence, setPickSequence] = useState('snake');
   const [teamsPerPlayer, setTeamsPerPlayer] = useState(3);
   const [orderedPlayerIds, setOrderedPlayerIds] = useState([]);
-  const [copied, setCopied] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [confirmModalOpen, setConfirmModalOpen] = useState(false);
 
@@ -420,18 +417,6 @@ export default function LiveDraftLobby() {
     syncSettingsToBackend({ teamsPerPlayer: val });
   };
 
-  // Copy Invite Link
-  const handleCopyLink = async () => {
-    try {
-      const url = `${window.location.origin}/lobby/${poolId}`;
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error('Failed to copy link:', err);
-    }
-  };
-
   // Online count calculations
   const onlineCount = useMemo(() => {
     return rawPlayers.filter((p) => {
@@ -589,20 +574,6 @@ export default function LiveDraftLobby() {
               {onlineCount} of {rawPlayers.length} joined
             </span>
           </div>
-
-          <button
-            className={classNames(classes.copyLinkBtn, {
-              [classes.copied]: copied,
-            })}
-            onClick={handleCopyLink}
-          >
-            {copied ? (
-              <CheckIcon fontSize="small" />
-            ) : (
-              <ContentCopyIcon fontSize="small" />
-            )}
-            <span>{copied ? 'Copied' : 'Copy invite link'}</span>
-          </button>
         </div>
       </div>
 

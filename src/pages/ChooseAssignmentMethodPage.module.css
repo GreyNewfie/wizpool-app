@@ -84,7 +84,7 @@
   align-items: center;
   justify-content: center;
   background: transparent;
-  color: #c8c8d0;
+  color: #9999a5;
   font-size: 18px;
   cursor: help;
 }
@@ -122,14 +122,6 @@
   color: var(--text-disabled, #8a8a8a);
   cursor: not-allowed;
   opacity: 0.6;
-}
-
-/* Helper note under disabled button */
-.disabled-note {
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  margin: 0.75rem 0 0;
 }
 
 .method-btn:not(:disabled):hover {

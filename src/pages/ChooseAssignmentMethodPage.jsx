@@ -159,11 +159,6 @@ export default function ChooseAssignmentMethodPage() {
                     <p className={classes.infoBody}>{method.description}</p>
                   </div>
                 )}
-                {isDisabled && (
-                  <p className={classes['disabled-note']}>
-                    Local draft is only available for pools with 10 players
-                  </p>
-                )}
               </div>
             );
           })}

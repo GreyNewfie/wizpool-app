@@ -109,12 +109,6 @@ describe('LiveDraftLobby Component', () => {
       },
     });
 
-    // Mock clipboard
-    Object.assign(navigator, {
-      clipboard: {
-        writeText: vi.fn().mockResolvedValue(),
-      },
-    });
   });
 
   afterEach(() => {
@@ -174,29 +168,6 @@ describe('LiveDraftLobby Component', () => {
     expect(screen.getByText('Pick sequence')).toBeInTheDocument();
     expect(screen.getByText('Teams / player')).toBeInTheDocument();
     expect(screen.getByText(/9 picks across 3 rounds/i)).toBeInTheDocument();
-  });
-
-  it('handles copy invite link button click', async () => {
-    render(
-      <Provider store={store}>
-        <MemoryRouter initialEntries={['/lobby/pool-1']}>
-          <Routes>
-            <Route path="/lobby/:poolId" element={<LiveDraftLobby />} />
-          </Routes>
-        </MemoryRouter>
-      </Provider>,
-    );
-
-    const copyBtn = screen.getByRole('button', { name: /Copy invite link/i });
-    fireEvent.click(copyBtn);
-
-    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      expect.stringContaining('/lobby/pool-1'),
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText('Copied')).toBeInTheDocument();
-    });
   });
 
   it('renders admin Start Draft button when user is admin', async () => {
