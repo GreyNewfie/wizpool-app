@@ -7,7 +7,11 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: linear-gradient(325deg, var(--main-bg-color) 40%, var(--darkest-purple) 100%);
+  background: linear-gradient(
+    325deg,
+    var(--main-bg-color) 40%,
+    var(--darkest-purple) 100%
+  );
 }
 
 .welcome-container {

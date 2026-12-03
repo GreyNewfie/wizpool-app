@@ -38,15 +38,15 @@
   font-weight: 500;
   letter-spacing: 0.2px;
   cursor: pointer;
-  transition: background 150ms ease, box-shadow 150ms ease;
+  transition:
+    background 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .resetButton:hover {
   background: var(--primary-color);
   box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2) inset;
 }
-
-
 
 .content {
   display: grid;
@@ -62,8 +62,9 @@
   background: var(--background-secondary);
   border-radius: 14px;
   padding: 0.75rem;
-  box-shadow: 0 1px 0 0 rgba(255,255,255,0.03) inset,
-              0 0 0 1px rgba(255,255,255,0.04) inset;
+  box-shadow:
+    0 1px 0 0 rgba(255, 255, 255, 0.03) inset,
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -74,7 +75,6 @@
   margin: 0 0 0.5rem 0;
   color: var(--text-muted, #e6e6e7f9);
 }
-
 
 .players-list {
   list-style: none;
@@ -87,10 +87,10 @@
   overflow-y: auto;
   /* Reserve space for the vertical scrollbar to avoid overlapping content */
   scrollbar-gutter: stable both-edges;
-  
+
   /* Firefox scrollbar */
   scrollbar-width: thin;
-  scrollbar-color: rgba(255,255,255,0.25) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
 
 /* WebKit scrollbars (Chrome, Edge, Safari) */
@@ -170,13 +170,22 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
   animation: shimmer 2s infinite;
 }
 
 @keyframes shimmer {
-  0% { left: -100%; }
-  100% { left: 100%; }
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
 }
 
 .next-player {
@@ -204,19 +213,20 @@
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 0.95; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 1;
+  }
 }
-
-
 
 .player-name {
   font-weight: 600;
   font-size: 1rem;
   line-height: 1.2;
 }
-
-
 
 .player-meta {
   font-size: 0.85rem;
@@ -352,7 +362,9 @@
 }
 
 /* Hide scrollbar for Firefox */
-.players-list, .teams-list-wrap, .results-list {
+.players-list,
+.teams-list-wrap,
+.results-list {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
 }
@@ -381,7 +393,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 12px 36px rgba(0,0,0,0.55);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
   color: var(--text-primary, #fff);
   position: relative;
 }

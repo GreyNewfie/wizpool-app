@@ -1,13 +1,34 @@
 import { useNavigate, Link } from 'react-router-dom';
+import PropTypes from 'prop-types';
 import classes from './AboutPage.module.css';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import IconButton from '@mui/material/IconButton';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import MenuIcon from '@mui/icons-material/Menu';
 
+const GuideImage = ({ src, alt, onOpen }) => (
+  <button
+    type="button"
+    className={classes['guide-zoom']}
+    aria-label={`View larger: ${alt}`}
+    onClick={(event) => onOpen({ src, alt }, event.currentTarget)}
+  >
+    <img src={src} alt="" />
+  </button>
+);
+
+GuideImage.propTypes = {
+  src: PropTypes.string.isRequired,
+  alt: PropTypes.string.isRequired,
+  onOpen: PropTypes.func.isRequired,
+};
+
 const AboutPage = () => {
   const navigate = useNavigate();
+  const [preview, setPreview] = useState(null);
+  const previewCloseRef = useRef(null);
+  const previewOpenerRef = useRef(null);
 
   // State for mobile detection
   const [isMobile, setIsMobile] = useState(false);
@@ -44,6 +65,32 @@ const AboutPage = () => {
     handleMenuClose();
     navigate('/dashboard');
   };
+
+  const openPreview = (image, opener) => {
+    previewOpenerRef.current = opener;
+    setPreview(image);
+  };
+
+  const closePreview = () => setPreview(null);
+
+  useEffect(() => {
+    if (!preview) return undefined;
+
+    previewCloseRef.current?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closePreview();
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previewOpenerRef.current?.focus();
+    };
+  }, [preview]);
 
   return (
     <div className={classes['about-page']}>
@@ -169,9 +216,10 @@ const AboutPage = () => {
             </p>
           </div>
           <div className={classes['guide-image']}>
-            <img
+            <GuideImage
               src="./setup-choose-league-530x600.png"
               alt="Select your league"
+              onOpen={openPreview}
             />
           </div>
         </div>
@@ -192,9 +240,10 @@ const AboutPage = () => {
             </p>
           </div>
           <div className={classes['guide-image']}>
-            <img
+            <GuideImage
               src="./setup-create-league-530x600.png"
               alt="Enter league details"
+              onOpen={openPreview}
             />
           </div>
         </div>
@@ -203,17 +252,66 @@ const AboutPage = () => {
       <section className={classes['guide-section']}>
         <div className={classes['guide-container']}>
           <div className={classes['guide-content']}>
-            <h3>3. Select Teams for Each Player</h3>
+            <h3>3. Send Player Invites</h3>
             <p>
-              Assign NBA, NFL, or MLB teams to each player in your pool. The
-              distribution of teams depends on your pool&apos;s rules and the
-              number of participants.
+              Send an email invite to each player so they can join the pool and
+              take part in the live draft.
             </p>
           </div>
           <div className={classes['guide-image']}>
-            <img
-              src="./setup-assign-teams-530x600.png"
-              alt="Add teams to players"
+            <GuideImage
+              src="./wizpool-live-draft-send-invites-530x600.png"
+              alt="Send an email invite to each player"
+              onOpen={openPreview}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className={classes['guide-section']}>
+        <div className={classes['guide-container']}>
+          <div className={classes['guide-content']}>
+            <h3>4. Meet in the Lobby</h3>
+            <p>
+              Everyone joins the lobby before the first pick. See who is online
+              and the draft order, then launch when the group is ready.
+            </p>
+          </div>
+          <div className={classes['guide-image']}>
+            <GuideImage
+              src="./wizpool-live-draft-lobby-530x600.png"
+              alt="Live draft lobby with players online and the draft order"
+              onOpen={openPreview}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className={classes['guide-section']}>
+        <div className={classes['guide-container']}>
+          <div className={classes['guide-content']}>
+            <h3>5. Draft Your Teams</h3>
+            <p>
+              When you are on the clock, pick from the teams still available.
+              Switch between Teams Left, My Roster, and the Board to follow your
+              picks and the rest of the draft.
+            </p>
+          </div>
+          <div className={classes['guide-image-group']}>
+            <GuideImage
+              src="./wizpool-live-draft-teams-left-530x600.png"
+              alt="Teams still available during a live draft"
+              onOpen={openPreview}
+            />
+            <GuideImage
+              src="./wizpool-live-draft-my-roster-530x600.png"
+              alt="A player's roster building during a live draft"
+              onOpen={openPreview}
+            />
+            <GuideImage
+              src="./wizpool-live-draft-board-530x600.png"
+              alt="Live draft board showing each round of picks"
+              onOpen={openPreview}
             />
           </div>
         </div>
@@ -347,6 +445,32 @@ const AboutPage = () => {
           </div>
         </div>
       </footer>
+      {preview && (
+        <div
+          className={classes['preview-backdrop']}
+          role="presentation"
+          onClick={closePreview}
+        >
+          <div
+            className={classes['preview-dialog']}
+            role="dialog"
+            aria-modal="true"
+            aria-label={preview.alt}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <button
+              ref={previewCloseRef}
+              type="button"
+              className={classes['preview-close']}
+              aria-label="Close"
+              onClick={closePreview}
+            >
+              ×
+            </button>
+            <img src={preview.src} alt={preview.alt} />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

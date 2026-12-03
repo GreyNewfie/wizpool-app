@@ -47,9 +47,9 @@ const AddPoolIcon = () => (
       height: '100%',
     }}
   >
-    <AddCircleOutlinedIcon style={{width: '16px', height: '16px'}}/>
+    <AddCircleOutlinedIcon style={{ width: '16px', height: '16px' }} />
   </div>
-)
+);
 
 const RemovePoolIcon = () => (
   <div
@@ -61,13 +61,13 @@ const RemovePoolIcon = () => (
       height: '100%',
     }}
   >
-    <RemoveCircleOutlinedIcon style={{width: '16px', height: '16px'}} />
+    <RemoveCircleOutlinedIcon style={{ width: '16px', height: '16px' }} />
   </div>
-)
+);
 
 const InviteIcon = () => (
   <div
-      style={{
+    style={{
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -75,9 +75,9 @@ const InviteIcon = () => (
       height: '100%',
     }}
   >
-    <SendIcon style={{width: '16px', height: '16px'}}/>
+    <SendIcon style={{ width: '16px', height: '16px' }} />
   </div>
-)
+);
 
 const LoadingPoolsIcon = () => (
   <div
@@ -89,9 +89,9 @@ const LoadingPoolsIcon = () => (
       height: '100%',
     }}
   >
-    <CircularIndeterminate style={{width: '16px', height: '16px'}} />
+    <CircularIndeterminate style={{ width: '16px', height: '16px' }} />
   </div>
-)
+);
 
 export default function UserMenu() {
   const { getToken } = useAuth();
@@ -106,20 +106,22 @@ export default function UserMenu() {
   useEffect(() => {
     const fetchPools = async () => {
       const token = await getToken();
-  
+
       if (userPools.length === 0 && user?.id) {
         dispatch(fetchUserPoolsAsync({ userId: user.id, token }));
       }
-      };
-  
+    };
+
     fetchPools();
   }, [user?.id, dispatch, pool.id, getToken, userPools]);
 
   useEffect(() => {
     if (userPools && userPools.length > 0) {
       if (userPools.length > 1) {
-        const filteredPools = userPools.filter((userPool) => userPool.id !== pool.id);
-        setOtherUserPools(filteredPools);  
+        const filteredPools = userPools.filter(
+          (userPool) => userPool.id !== pool.id,
+        );
+        setOtherUserPools(filteredPools);
       } else {
         setOtherUserPools([]);
       }
@@ -150,7 +152,7 @@ export default function UserMenu() {
   const handleSwitchPool = async (poolId) => {
     const token = await getToken();
     localStorage.setItem('activePoolId', poolId); // Update local storage to indicate acttive pool
-    navigate('/pool-home')
+    navigate('/pool-home');
     dispatch(fetchPoolAsync({ poolId, token }));
   };
 
@@ -162,20 +164,20 @@ export default function UserMenu() {
       <SignedIn>
         <UserButton key={otherUserPools === null ? 'loading' : 'loaded'}>
           <UserButton.MenuItems>
-              <UserButton.Link
-                label={`${pool.name} (Active Pool)`}
-                href={`${baseURL}pool-home`}
-                labelIcon={<TrophyIcon />}
-              />
-              {otherUserPools === null && userPools?.length === 0 && (
-                <UserButton.Action 
+            <UserButton.Link
+              label={`${pool.name} (Active Pool)`}
+              href={`${baseURL}pool-home`}
+              labelIcon={<TrophyIcon />}
+            />
+            {otherUserPools === null && userPools?.length === 0 && (
+              <UserButton.Action
                 label="Loading..."
                 labelIcon={<LoadingPoolsIcon />}
                 onClick={() => {}}
                 showInList={otherUserPools === null && userPools?.length > 0}
               />
-              )}
-            {otherUserPools?.map((userPool) =>  (
+            )}
+            {otherUserPools?.map((userPool) => (
               <UserButton.Action
                 key={userPool.id}
                 label={`Switch to ${userPool.name}`}

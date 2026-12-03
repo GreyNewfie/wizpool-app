@@ -45,57 +45,62 @@ export default function DraftPage() {
 
   // Define createDraftOrder for exactly 10 players
   // Returns an array of player INDEXES (not player objects)
-  const createDraftOrder = useCallback((players) => {
-    if (!players || players.length !== 10) {
-      console.warn('Draft requires exactly 10 players');
-      return [];
-    }
-
-    // Shuffle function to randomize player positions
-    const shuffle = (arr) => {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+  const createDraftOrder = useCallback(
+    (players) => {
+      if (!players || players.length !== 10) {
+        console.warn('Draft requires exactly 10 players');
+        return [];
       }
-      return a;
-    };
 
-    // Draft order for 10 players (30 total picks)
-    const draftOrderByPosition = {
-      1: [1, 20, 26],
-      2: [2, 16, 29],
-      3: [3, 13, 30],
-      4: [4, 18, 25],
-      5: [5, 15, 27],
-      6: [6, 19, 22],
-      7: [7, 11, 28],
-      8: [8, 17, 21],
-      9: [9, 14, 23],
-      10: [10, 12, 24],
-    };
+      // Shuffle function to randomize player positions
+      const shuffle = (arr) => {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      };
 
-    // Build the complete 30-pick schedule
-    const draftSchedule = new Array(30);
-    for (const [pos, picks] of Object.entries(draftOrderByPosition)) {
-      const pos0 = Number(pos) - 1;
-      picks.forEach((pickNum) => {
-        draftSchedule[pickNum - 1] = pos0; // Convert to 0-based pick number
-      });
-    }
+      // Draft order for 10 players (30 total picks)
+      const draftOrderByPosition = {
+        1: [1, 20, 26],
+        2: [2, 16, 29],
+        3: [3, 13, 30],
+        4: [4, 18, 25],
+        5: [5, 15, 27],
+        6: [6, 19, 22],
+        7: [7, 11, 28],
+        8: [8, 17, 21],
+        9: [9, 14, 23],
+        10: [10, 12, 24],
+      };
 
-    // Create player indices [0,1,2,3,4,5,6,7,8,9]
-    const playerIndices = Array.from({ length: 10 }, (_, i) => i);
-    const shuffledIndices =
-      (draft?.draftOrder || 'random') === 'pool'
-        ? playerIndices
-        : shuffle(playerIndices);
+      // Build the complete 30-pick schedule
+      const draftSchedule = new Array(30);
+      for (const [pos, picks] of Object.entries(draftOrderByPosition)) {
+        const pos0 = Number(pos) - 1;
+        picks.forEach((pickNum) => {
+          draftSchedule[pickNum - 1] = pos0; // Convert to 0-based pick number
+        });
+      }
 
-    // Map each draft pick to the actual player index
-    const pickOrderIndices = draftSchedule.map((pos0) => shuffledIndices[pos0]);
+      // Create player indices [0,1,2,3,4,5,6,7,8,9]
+      const playerIndices = Array.from({ length: 10 }, (_, i) => i);
+      const shuffledIndices =
+        (draft?.draftOrder || 'random') === 'pool'
+          ? playerIndices
+          : shuffle(playerIndices);
 
-    return pickOrderIndices;
-  }, [draft?.draftOrder]);
+      // Map each draft pick to the actual player index
+      const pickOrderIndices = draftSchedule.map(
+        (pos0) => shuffledIndices[pos0],
+      );
+
+      return pickOrderIndices;
+    },
+    [draft?.draftOrder],
+  );
 
   // Use pickOrder from Redux; initialize it after mount to avoid dispatching during render
   const pickOrder = draft.pickOrder || [];

@@ -19,9 +19,7 @@ export default function PoolPlayersPage() {
 
   return (
     <div className={classes['page-container']}>
-      {isDesktop && (
-        <DesktopNavHeader />
-      )}
+      {isDesktop && <DesktopNavHeader />}
       <div className={classes['pool-players']}>
         <PageHeader
           headerText="Player's Teams"
