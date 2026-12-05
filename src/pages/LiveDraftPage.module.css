@@ -894,23 +894,70 @@
 
 /* ===== Responsive: Mobile ===== */
 @media (max-width: 768px) {
+  :global(html:has(.live-draft-screen)),
+  :global(body:has(.live-draft-screen)) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
   .draftContainer {
-    height: auto;
-    min-height: 100vh;
-    min-height: 100dvh;
-    overflow: visible;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
   }
 
   .topHeader {
     padding: 10px 16px;
     flex-wrap: wrap;
     gap: 8px;
+    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .headerLeft {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .headerDivider {
+    display: none;
+  }
+
+  .poolInfo {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .poolName {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .leagueBadge,
+  .commissionerChip {
+    flex-shrink: 0;
   }
 
   .headerCenter {
     order: 3;
+    flex: 1 0 100%;
     width: 100%;
     max-width: none;
+    min-width: 0;
   }
 
   .headerRight {
@@ -920,26 +967,45 @@
   .mainGrid {
     display: flex;
     flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
     padding: 12px 16px;
     gap: 12px;
-    overflow: visible;
+    overflow: hidden;
   }
 
-  .leftColumn,
-  .middleColumn,
-  .rightColumn {
-    overflow: visible;
+  .leftColumn {
+    flex: 0 0 auto;
+    min-height: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .leftColumn[data-active='true'] {
+    flex: 1 1 0;
+    min-height: 0;
   }
 
   /* Mobile: hide middle and right columns unless their tab is active */
   .middleColumn,
   .rightColumn {
     display: none;
+    min-width: 0;
+    overflow: hidden;
   }
 
   .middleColumn[data-active='true'],
   .rightColumn[data-active='true'] {
     display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   /* Hide my roster card on mobile unless roster tab is active */
@@ -949,21 +1015,78 @@
 
   .leftColumn[data-active='true'] .myRosterCard {
     display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .activePickerCard,
+  .teamsHeader,
+  .boardHeader,
+  .myRosterHeader {
+    flex-shrink: 0;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .filterTabs {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .teamsList,
+  .myRosterList,
+  .boardTable {
+    flex: 1 1 0;
+    height: 0;
+    min-height: 0;
+    min-width: 0;
+    max-height: none;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .boardTableHeader,
+  .boardTableBody,
+  .boardRow {
+    width: max-content;
+    min-width: 100%;
+  }
+
+  .boardColRound,
+  .boardCellRound {
+    flex: 0 0 72px;
+  }
+
+  .myRosterItem,
+  .teamCard {
+    max-width: 100%;
   }
 
   .mobileTabBar {
     display: flex;
-    position: sticky;
-    bottom: 0;
+    position: static;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     background: #161728;
     border-top: 1px solid rgba(255, 255, 255, 0.06);
     padding: 8px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
     gap: 4px;
     z-index: 10;
   }
 
   .mobileTab {
-    flex: 1;
+    flex: 1 1 0;
+    min-width: 0;
     padding: 10px 8px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.06);
@@ -983,15 +1106,7 @@
   }
 
   .divisionTeams {
-    grid-template-columns: 1fr;
-  }
-
-  .teamsList {
-    max-height: 50vh;
-  }
-
-  .boardTable {
-    max-height: 50vh;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -985,7 +985,7 @@ export default function LiveDraftPage() {
   }
 
   return (
-    <div className={classes.draftContainer}>
+    <div className={classNames(classes.draftContainer, 'live-draft-screen')}>
       {/* Top Navigation & Progress Header */}
       <div
         className={classNames(classes.topHeader, {
