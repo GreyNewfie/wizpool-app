@@ -56,6 +56,7 @@ function renderPage(playerCount = 3) {
             path="/live-draft-settings"
             element={<div>Live settings page</div>}
           />
+          <Route path="/draft" element={<div>Draft page</div>} />
         </Routes>
       </MemoryRouter>
     </Provider>,
@@ -92,17 +93,38 @@ describe('ChooseAssignmentMethodPage info', () => {
     });
   });
 
-  it('keeps the local draft description available when that option is disabled', () => {
+  it('hides local draft unless the pool has exactly 10 players', () => {
     renderPage(3);
 
-    expect(screen.getByRole('button', { name: 'Local Draft' })).toBeDisabled();
+    expect(
+      screen.queryByRole('button', { name: 'Local Draft' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Manually Assign' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Live Draft' }),
+    ).toBeInTheDocument();
 
-    fireEvent.mouseEnter(
-      screen.getByRole('button', { name: 'About Local Draft' }),
-    );
+    cleanup();
+    renderPage(11);
 
     expect(
-      screen.getByText(/Available only for pools with 10 players/i),
+      screen.queryByRole('button', { name: 'Local Draft' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('opens the draft order dialog and starts the local draft for 10 players', () => {
+    renderPage(10);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Local Draft' }));
+
+    expect(
+      screen.getByRole('dialog', { name: 'Choose Draft Order' }),
     ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start Draft' }));
+
+    expect(screen.getByText('Draft page')).toBeInTheDocument();
   });
 });
