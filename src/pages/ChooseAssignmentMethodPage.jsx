@@ -23,7 +23,7 @@ const ASSIGNMENT_METHODS = [
     id: 'draft',
     label: 'Local Draft',
     description:
-      'Run the draft on this device and make every pick yourself. It uses the 10-player weighted order. You can randomize that order or keep the order you entered the players. Available only for pools with 10 players.',
+      'Run the draft on this device and make every pick yourself. It uses the 10-player weighted order. You can randomize that order or keep the order you entered the players.',
   },
 ];
 
@@ -37,6 +37,7 @@ export default function ChooseAssignmentMethodPage() {
   const hasTenPlayers = (pool?.players?.length ?? 0) === 10;
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const availableMethods = ASSIGNMENT_METHODS.filter((method) => method.id !== 'draft' || hasTenPlayers)
 
   const handleMethodSelect = (method) => {
     setSelectedMethod(method);
@@ -102,8 +103,7 @@ export default function ChooseAssignmentMethodPage() {
         </p>
 
         <div className={classes['method-selection-container']}>
-          {ASSIGNMENT_METHODS.map((method) => {
-            const isDisabled = method.id === 'draft' && !hasTenPlayers;
+          {availableMethods.map((method) => {
             const infoOpen = infoMethod === method.id;
 
             return (
@@ -111,7 +111,6 @@ export default function ChooseAssignmentMethodPage() {
                 <button
                   className={`${classes['method-btn']} ${selectedMethod === method.id ? classes['selected'] : ''}`}
                   onClick={() => handleMethodSelect(method.id)}
-                  disabled={isDisabled}
                 >
                   {method.label}
                 </button>
@@ -243,7 +242,6 @@ export default function ChooseAssignmentMethodPage() {
                 type="button"
                 className={classes.modalPrimary}
                 onClick={handleStartDraft}
-                disabled={!hasTenPlayers}
               >
                 Start Draft
               </button>
