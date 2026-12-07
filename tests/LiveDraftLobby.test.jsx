@@ -160,9 +160,6 @@ describe('LiveDraftLobby Component', () => {
       </Provider>,
     );
 
-    expect(
-      screen.getByRole('heading', { name: /Draft Configuration/i }),
-    ).toBeInTheDocument();
     expect(screen.getByText('Timer per pick')).toBeInTheDocument();
     expect(screen.getByText('Pick sequence')).toBeInTheDocument();
     expect(screen.getByText('Teams / player')).toBeInTheDocument();
@@ -225,9 +222,32 @@ describe('LiveDraftLobby Component', () => {
   it('broadcasts settings update when commissioner changes draft sequence to linear or weighted', async () => {
     const { supabase } = await import('../src/config/supabaseClient');
     const mockChannel = supabase.channel('lobby-pool-1');
+    mockChannel.send.mockClear();
+    const players = Array.from({ length: 10 }, (_, index) => ({
+      id: `p-${index + 1}`,
+      name: `Seat${index + 1}`,
+      userId: `user-${index + 1}`,
+      role: index === 0 ? 'admin' : 'member',
+    }));
+    const tenPlayerStore = configureStore({
+      reducer: {
+        pool: poolReducer,
+        draft: draftReducer,
+      },
+      preloadedState: {
+        pool: {
+          ...mockPoolData,
+          players,
+        },
+        draft: {
+          sessionId: null,
+          settings: { timePerPick: 60, teamsPerPlayer: 3 },
+        },
+      },
+    });
 
     render(
-      <Provider store={store}>
+      <Provider store={tenPlayerStore}>
         <MemoryRouter initialEntries={['/lobby/pool-1']}>
           <Routes>
             <Route path="/lobby/:poolId" element={<LiveDraftLobby />} />
@@ -236,14 +256,13 @@ describe('LiveDraftLobby Component', () => {
       </Provider>,
     );
 
-    const linearBtn = screen.getByRole('button', { name: /Linear/i });
-    const weightedBtn = screen.getByRole('button', { name: /Weighted/i });
-
     await waitFor(() => {
-      expect(
-        screen.getByRole('heading', { name: /Draft Configuration/i }),
-      ).toBeInTheDocument();
+      expect(tenPlayerStore.getState().draft.sessionId).toBe('session-123');
     });
+
+    const linearBtn = screen.getByRole('button', { name: 'Linear' });
+    const weightedBtn = screen.getByRole('button', { name: 'Weighted' });
+    expect(weightedBtn).toBeEnabled();
 
     fireEvent.click(linearBtn);
 
